@@ -20,7 +20,11 @@ const TOTAL=INTRO+SCENES.length*SCN+OUTRO;
 window.FILM_SCENES=SCENES;
 
 const cv=document.getElementById('filmCanvas'),ctx=cv.getContext('2d');
-const W=1280,H=720;cv.width=W;cv.height=H;
+let W=1280,H=720,V=false,F=1;
+function setFormat(vert){V=!!vert;W=V?1080:1280;H=V?1920:720;F=V?1.7:1;cv.width=W;cv.height=H;
+ document.getElementById('filmBox').style.aspectRatio=V?'9/16':'16/9';document.getElementById('filmBox').style.maxWidth=V?'420px':'';document.getElementById('filmBox').style.margin=V?'0 auto':'';
+ if(!playing&&ready>=SCENES.length)render(0)}
+window._filmFormat=setFormat;cv.width=W;cv.height=H;
 const faces=new Image();faces.src='assets/anna-saga.webp';
 let ready=0;const imgs=[];
 const status=document.getElementById('filmStatus');
@@ -44,7 +48,9 @@ function face(cx,cy,r,fx,fy){
  ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=20;ctx.fill();ctx.shadowBlur=0;ctx.clip();
  if(faces.naturalWidth){const iw=faces.naturalWidth,ih=faces.naturalHeight,cs=iw*.42;ctx.drawImage(faces,fx*iw-cs/2,fy*ih-cs/2,cs,cs,cx-r,cy-r,r*2,r*2)}
  ctx.restore();ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke()}
-function grad(){const g=ctx.createLinearGradient(0,H*.45,0,H);g.addColorStop(0,'rgba(10,14,28,0)');g.addColorStop(1,'rgba(10,14,28,.82)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+function grad(){const g=ctx.createLinearGradient(0,V?H*.35:H*.45,0,V?H*.8:H);g.addColorStop(0,'rgba(10,14,28,0)');g.addColorStop(1,'rgba(10,14,28,.82)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+function wrap(s,maxW){ctx.font=arguments[2]||ctx.font;const w=s.split(' '),out=[];let l='';for(const x of w){const t=l?l+' '+x:x;if(ctx.measureText(t).width>maxW&&l){out.push(l);l=x}else l=t}if(l)out.push(l);return out}
+function px(n){return Math.round(n*F)+'px'}
 function text(s,x,y,font,col,a,align){ctx.globalAlpha=a;ctx.font=font;ctx.fillStyle=col;ctx.textAlign=align||'left';ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=12;ctx.fillText(s,x,y);ctx.shadowBlur=0;ctx.globalAlpha=1;ctx.textAlign='left'}
 
 function render(t){
@@ -52,9 +58,9 @@ function render(t){
  if(t<INTRO){ // intro-kort
   const a=Math.min(1,t/.8);
   cover(imgs[1],1.25-t*.03,.5,.5,.35);ctx.fillStyle='rgba(11,16,32,.55)';ctx.fillRect(0,0,W,H);
-  face(W/2-80,H/2-60,70,.30,.43);face(W/2+80,H/2-60,70,.715,.47);
-  text('Anna & Saga i Seoul',W/2,H/2+90,'italic 600 64px "Cormorant Garamond", Georgia, serif','#fff',a,'center');
-  text('EN MÖJLIG VISTELSE · JOBBRESA 2027',W/2,H/2+135,'600 20px Inter, sans-serif','#ffd2c8',a,'center');
+  face(W/2-80*F,H/2-60*F,70*F,.30,.43);face(W/2+80*F,H/2-60*F,70*F,.715,.47);
+  text('Anna & Saga i Seoul',W/2,H/2+90*F,'italic 600 '+px(64)+' "Cormorant Garamond", Georgia, serif','#fff',a,'center');
+  text('EN MÖJLIG VISTELSE · JOBBRESA 2027',W/2,H/2+135*F,'600 '+px(20)+' Inter, sans-serif','#ffd2c8',a,'center');
  } else if(t<INTRO+SCENES.length*SCN){
   const st=t-INTRO,i=Math.floor(st/SCN),lt=st-i*SCN,s=SCENES[i];
   const draw=(k,l)=>{const S=SCENES[k],u=Math.min(1,l/(SCN+FADE)),e=ease(u);
@@ -64,25 +70,29 @@ function render(t){
   if(i===0&&lt<FADE){ctx.fillStyle=`rgba(11,16,32,${1-lt/FADE})`;ctx.fillRect(0,0,W,H)}
   grad();
   const a=Math.max(0,Math.min(1,(lt-.35)/.6))*Math.min(1,(SCN-lt)/.5),dy=(1-a)*18;
-  text(s.k.toUpperCase(),64,H-150+dy,'700 18px Inter, sans-serif','#ffb4a5',a);
-  text(s.t,62,H-95+dy,'600 58px "Cormorant Garamond", Georgia, serif','#fff',a);
-  text(s.s,64,H-55+dy,'500 22px Inter, sans-serif','rgba(255,255,255,.9)',a);
-  text('Foto: '+s.c+' · Wikimedia Commons',W-20,H-16,'500 12px Inter, sans-serif','rgba(255,255,255,.65)',1,'right');
+  const X=V?70:64,base=V?H-520:H-55,tf='600 '+px(58)+' "Cormorant Garamond", Georgia, serif',sf='500 '+px(22)+' Inter, sans-serif';
+  ctx.font=tf;const tl=V?wrap(s.t,W-2*X):[s.t];ctx.font=sf;const sl=V?wrap(s.s,W-2*X):[s.s];
+  const lh=58*F*1.05,sh=22*F*1.4,yS=base-(sl.length-1)*sh,yT=yS-40*F-(tl.length-1)*lh;
+  text(s.k.toUpperCase(),X,yT-lh+8*F+dy,'700 '+px(18)+' Inter, sans-serif','#ffb4a5',a);
+  tl.forEach((l,j)=>text(l,X-2,yT+j*lh+dy,tf,'#fff',a));
+  sl.forEach((l,j)=>text(l,X,yS+j*sh+dy,sf,'rgba(255,255,255,.92)',a));
+  text('Foto: '+s.c+' · Wikimedia Commons',V?W/2:W-20,V?H-300:H-16,'500 '+px(12)+' Inter, sans-serif','rgba(255,255,255,.65)',1,V?'center':'right');
   // små porträtt i hörnet
-  face(W-110,70,32,.30,.43);face(W-50,70,32,.715,.47);
+  const fr=32*F,fy=V?250:70;face(W-fr*3.4,fy,fr,.30,.43);face(W-fr*1.5,fy,fr,.715,.47);
   // dagsindikator
-  for(let d=0;d<SCENES.length;d++){ctx.fillStyle=d<=i?'#ff8a73':'rgba(255,255,255,.3)';ctx.fillRect(64+d*26,40,20,4)}
+  const dw=V?(W-2*X)/SCENES.length:26;for(let d=0;d<SCENES.length;d++){ctx.fillStyle=d<=i?'#ff8a73':'rgba(255,255,255,.3)';ctx.fillRect(X+d*dw,V?170:40,dw-6,V?6:4)}
  } else { // slutkort
   const lt=t-INTRO-SCENES.length*SCN,a=Math.min(1,lt/.9);
   cover(imgs[SCENES.length-1],1.1+lt*.01,.5,.45,1);ctx.fillStyle=`rgba(11,16,32,${.35+.4*a})`;ctx.fillRect(0,0,W,H);
-  face(W/2-75,H/2-90,62,.30,.43);face(W/2+75,H/2-90,62,.715,.47);
-  text('Seoul Glow',W/2,H/2+40,'italic 600 76px "Cormorant Garamond", Georgia, serif','#fff',a,'center');
-  text('Anna & Saga · Estetisk Longevityklinik, Nacka',W/2,H/2+88,'500 24px Inter, sans-serif','#fff',a,'center');
-  text('snyggochstil.com  ·  följ resan på YouTube & Instagram',W/2,H/2+128,'600 20px Inter, sans-serif','#ffd2c8',a,'center');
+  face(W/2-75*F,H/2-90*F,62*F,.30,.43);face(W/2+75*F,H/2-90*F,62*F,.715,.47);
+  text('Seoul Glow',W/2,H/2+40*F,'italic 600 '+px(76)+' "Cormorant Garamond", Georgia, serif','#fff',a,'center');
+  text('Anna & Saga · Estetisk Longevityklinik, Nacka',W/2,H/2+88*F,'500 '+px(V?20:24)+' Inter, sans-serif','#fff',a,'center');
+  if(V){text('snyggochstil.com',W/2,H/2+132*F,'600 '+px(22)+' Inter, sans-serif','#ffd2c8',a,'center');text('följ resan på YouTube & Instagram',W/2,H/2+168*F,'500 '+px(18)+' Inter, sans-serif','#ffd2c8',a,'center')}
+  else text('snyggochstil.com  ·  följ resan på YouTube & Instagram',W/2,H/2+128,'600 20px Inter, sans-serif','#ffd2c8',a,'center');
   if(lt>OUTRO-1){ctx.fillStyle=`rgba(0,0,0,${lt-(OUTRO-1)})`;ctx.fillRect(0,0,W,H)}
  }
  // progress
- ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(0,H-4,W,4);ctx.fillStyle='#e2715f';ctx.fillRect(0,H-4,W*Math.min(1,t/TOTAL),4);
+ ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(0,H-4*F,W,4*F);ctx.fillStyle='#e2715f';ctx.fillRect(0,H-4*F,W*Math.min(1,t/TOTAL),4*F);
 }
 
 /* ---------- musik (genererad, inga upphovsrättsskyddade spår) ---------- */
@@ -111,19 +121,23 @@ function stopMusic(){if(ac){try{ac.close()}catch(e){}ac=null}}
 /* ---------- uppspelning ---------- */
 let playing=false,t0=0,rec=null,raf=0;
 const playBtn=document.getElementById('filmPlay'),recBtn=document.getElementById('filmRec'),musicChk=document.getElementById('filmMusic');
-function loop(){const t=(performance.now()-t0)/1000;render(Math.min(t,TOTAL));if(t<TOTAL&&playing){raf=requestAnimationFrame(loop)}else end()}
+// Worker-baserad klocka: ritar ~30 bilder/s även om fliken ligger i bakgrunden (jämn inspelning)
+let ticker=null;try{ticker=new Worker(URL.createObjectURL(new Blob(['let i=null;onmessage=e=>{clearInterval(i);if(e.data)i=setInterval(()=>postMessage(0),33)}'],{type:'text/javascript'})))}catch(e){}
+function tick(){if(!playing)return;const t=(performance.now()-t0)/1000;render(Math.min(t,TOTAL));if(t>=TOTAL)end()}
+if(ticker)ticker.onmessage=tick;
+function loop(){if(ticker){ticker.postMessage(1);return}const t=(performance.now()-t0)/1000;render(Math.min(t,TOTAL));if(t<TOTAL&&playing){raf=requestAnimationFrame(loop)}else end()}
 function play(){if(ready<SCENES.length){status.textContent='Bilderna laddar fortfarande – vänta ett ögonblick.';return}
  cancelAnimationFrame(raf);stopMusic();if(musicChk.checked)startMusic();playing=true;t0=performance.now();playBtn.textContent='■ Stoppa';status.textContent='Spelar… ca '+Math.round(TOTAL)+' sekunder';loop()}
-function end(){playing=false;stopMusic();playBtn.textContent='▶ Spela upp filmen';if(rec&&rec.state==='recording')rec.stop();else status.textContent='Klar – tryck på Spela upp'}
+function end(){playing=false;if(ticker)ticker.postMessage(0);stopMusic();playBtn.textContent='▶ Spela upp filmen';if(rec&&rec.state==='recording')rec.stop();else status.textContent='Klar – tryck på Spela upp'}
 playBtn.onclick=()=>playing?end():play();
 recBtn.onclick=()=>{
  if(!cv.captureStream||!window.MediaRecorder){alert('Videoinspelning stöds inte i den här webbläsaren. Prova Chrome eller Edge.');return}
  if(ready<SCENES.length)return;
  play();const vs=cv.captureStream(30);const tracks=[...vs.getVideoTracks()];if(dest)tracks.push(...dest.stream.getAudioTracks());
- const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
- const chunks=[];rec=new MediaRecorder(new MediaStream(tracks),{mimeType:mime,videoBitsPerSecond:8e6});
+ const mime=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));const ext=mime.startsWith('video/mp4')?'mp4':'webm';
+ const chunks=[];rec=new MediaRecorder(new MediaStream(tracks),{mimeType:mime,videoBitsPerSecond:V?7e6:6e6,audioBitsPerSecond:160000});
  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
- rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.download='anna-saga-en-vecka-i-seoul.webm';a.click();status.textContent='Videon är nedladdad ✔';recBtn.disabled=false;rec=null};
+ rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:mime.split(';')[0]}));a.download='anna-saga-en-vecka-i-seoul'+(V?'-reels':'')+'.'+ext;a.click();status.textContent='Videon är nedladdad ✔';recBtn.disabled=false;rec=null};
  rec.start();recBtn.disabled=true;status.textContent='Spelar in hela filmen (ca '+Math.round(TOTAL)+' s) – låt fliken vara öppen…';
 };
 document.getElementById('filmFull').onclick=()=>{const b=document.getElementById('filmBox');(b.requestFullscreen||b.webkitRequestFullscreen).call(b)};

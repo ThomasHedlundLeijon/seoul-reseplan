@@ -188,9 +188,11 @@ section[id]{scroll-margin-top:56px}
   <div id="filmBox"><canvas id="filmCanvas"></canvas></div>
   <div class="hud">
     <button class="btn" id="filmPlay">▶ Spela upp filmen</button>
+    <span class="tabs" style="margin:0" id="fmt"><button class="on" data-v="0">Liggande 16:9</button><button data-v="1">Instagram Reels 9:16</button></span>
     <button class="btn ghost" id="filmFull">⛶ Helskärm</button>
-    <button class="btn ghost" id="filmRec">⬇ Ladda ner som video (.webm)</button>
-    <a class="btn ghost" href="assets/en-vecka-i-seoul.webm" download>🎞 Färdig videofil (64 s, 1280×720)</a>
+    <button class="btn ghost" id="filmRec">⏺ Spela in egen version</button>
+    <a class="btn ghost" href="assets/en-vecka-i-seoul-reels.mp4" download>📱 MP4 för Instagram Reels (9:16)</a>
+    <a class="btn ghost" href="assets/en-vecka-i-seoul.mp4" download>🎞 MP4 liggande (16:9)</a>
     <label class="note"><input type="checkbox" id="filmMusic" checked> Musik</label>
     <span class="note" id="filmStatus">Laddar bilder…</span>
   </div>
@@ -787,6 +789,7 @@ loadScen();
 })();
 </script>
 <script src="film.js"></script>
+<script>document.querySelectorAll("#fmt button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#fmt button").forEach(x=>x.classList.toggle("on",x===b));_filmFormat(b.dataset.v==="1")});</script>
 <script>addEventListener("scroll",()=>document.getElementById("toTop").classList.toggle("show",scrollY>innerHeight*1.2),{passive:true});</script>
 </body>
 </html>
