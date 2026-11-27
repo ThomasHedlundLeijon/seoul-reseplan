@@ -115,12 +115,33 @@ ul.clean{padding-left:18px}
 .pitch{font-style:italic;background:var(--surface2);padding:14px;border-radius:12px}
 footer{padding:40px 0;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
 .src li{margin:6px 0;font-size:.9rem}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.tile{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);transition:transform .15s,border-color .15s;position:relative;overflow:hidden;min-height:150px}
+.tile:hover,.tile:focus-visible{transform:translateY(-3px);border-color:var(--coral)}
+.tile .ic{font-size:1.7rem;line-height:1}
+.tile h3{font-size:1.35rem;margin:4px 0 0}
+.tile p{margin:0;font-size:.88rem;color:var(--muted)}
+.tile .go{margin-top:auto;font-size:.8rem;font-weight:700;color:var(--coral-d)}
+.tile.feature{grid-column:span 2;color:#fff;border:0;background:linear-gradient(180deg,rgba(15,20,35,.35) 0%,rgba(15,20,35,.88) 100%),var(--bgimg) center/cover}
+.tile.feature p{color:rgba(255,255,255,.92)}.tile.feature .go{color:#ffd2c8}
+@media (max-width:520px){.tile.feature{grid-column:span 1}}
+.wtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:16px 0}
+.wtiles button{text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:12px;cursor:pointer;font:500 .82rem Inter;display:flex;flex-direction:column;gap:3px}
+.wtiles button strong{font-size:.98rem}
+.wtiles button.on{border:2px solid var(--coral);background:color-mix(in srgb,var(--coral) 10%,var(--surface))}
+#toTop{position:fixed;right:16px;bottom:16px;z-index:1001;border-radius:99px;padding:10px 14px;background:var(--navy);color:var(--bg);font:700 .85rem Inter;box-shadow:var(--shadow);text-decoration:none;opacity:0;pointer-events:none;transition:opacity .2s}
+#toTop.show{opacity:1;pointer-events:auto}
+#filmBox{position:relative;border-radius:22px;overflow:hidden;background:#0b1020;aspect-ratio:16/9}
+#filmBox:fullscreen{border-radius:0}
+#filmCanvas{width:100%;height:100%;display:block;object-fit:contain}
+section[id]{scroll-margin-top:56px}
 </style>
 </head>
 <body>
 <nav class="top"><div class="wrap">
   <span class="brand">Seoul 2027–28</span>
-  <a href="#flyg">Flygresan</a><a href="#reseval">Reseval</a><a href="#karta">Karta</a><a href="#program">Dag för dag</a><a href="#platser">Platser</a><a href="#kalkyl">Kalkylator</a><a href="#roi">ROI</a><a href="#mojligheter">Möjligheter</a><a href="#content">Content & PR</a><a href="#drift">Bokning</a><a href="#kallor">Källor</a>
+  <a href="#oversikt">Översikt</a><a href="#film">Film</a><a href="#flyg">Flygresan</a><a href="#reseval">Reseval</a><a href="#karta">Karta</a><a href="#program">Dag för dag</a><a href="#platser">Platser</a><a href="#kalkyl">Kalkylator</a><a href="#roi">ROI</a><a href="#mojligheter">Möjligheter</a><a href="#content">Content & PR</a><a href="#drift">Bokning</a><a href="#kallor">Källor</a>
   <button id="themeBtn" aria-label="Byt tema">◐</button>
 </div></nav>
 
@@ -132,12 +153,49 @@ footer{padding:40px 0;color:var(--muted);font-size:.85rem;border-top:1px solid v
       <div><strong>Anna Hedlund Leijon & Saga Johansson</strong><br><span style="opacity:.85">2027–2028 · Arlanda → Incheon · åtta resefönster à 21 dagar</span></div></div>
     <p>Från EMFACE och EXION i Nacka till kongresserna, klinikerna och leverantörerna i Seoul – och tillbaka hem med nya behandlingar, avtal, nätverk och en content-motor som gör kliniken känd.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
-      <a class="btn" href="#flyg">▶ Se flygresan</a>
+      <a class="btn" href="#film">▶ Se filmen: En vecka i Seoul</a><a class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.5)" href="#oversikt">▦ Översikt</a>
       <a class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.5)" href="https://www.snyggochstil.com/" target="_blank" rel="noopener">Kliniken: snyggochstil.com</a>
     </div>
   </div>
   <div class="credit">Seoul från Namsan · <a href="https://commons.wikimedia.org/wiki/File:Seoul_from_Namsan.jpg" target="_blank" rel="noopener">kallerna, Wikimedia Commons</a> · CC BY-SA 4.0</div>
 </header>
+
+<!-- ============ ÖVERSIKT ============ -->
+<section id="oversikt"><div class="wrap">
+  <div class="eyebrow">Översikt</div>
+  <h2>Välj vad du vill se</h2>
+  <div class="tiles">
+    <a class="tile feature" href="#film" style="--bgimg:url('https://commons.wikimedia.org/wiki/Special:FilePath/Traditional_hanok_houses_at_golden_hour_in_Bukchon_Hanok_Village_in_Seoul.jpg?width=900')"><span class="ic">🎬</span><h3>En vecka i Seoul</h3><p>Inspirationsfilm på en minut – med musik och nedladdning.</p><span class="go">Se filmen →</span></a>
+    <a class="tile feature" href="#flyg" style="--bgimg:url('https://commons.wikimedia.org/wiki/Special:FilePath/Q31178924_ICN_Terminal_2_01.jpg?width=900')"><span class="ic">✈️</span><h3>Flygresan</h3><p>Planet med Anna och Saga: Arlanda → Helsingfors → Seoul.</p><span class="go">Följ flygningen →</span></a>
+    <a class="tile" href="#reseval"><span class="ic">🗓️</span><h3>Reseval</h3><p>Åtta resefönster jämförda – vilket passar bäst?</p><span class="go">Jämför →</span></a>
+    <a class="tile" href="#karta"><span class="ic">🗺️</span><h3>Karta & rutter</h3><p>19 platser, AREX-tåget och tunnelbanan till COEX.</p><span class="go">Öppna kartan →</span></a>
+    <a class="tile" href="#program"><span class="ic">📋</span><h3>Dag för dag</h3><p>8 × 21 dagar med förmiddag, eftermiddag och utfall.</p><span class="go">Se programmet →</span></a>
+    <a class="tile" href="#platser"><span class="ic">📸</span><h3>Platser & bilder</h3><p>Kongresser, kliniker, kultur och miljöer för vloggen.</p><span class="go">Bläddra →</span></a>
+    <a class="tile" href="#kalkyl"><span class="ic">🧮</span><h3>Kostnadskalkylator</h3><p>Flyg, hotell, pass, tolk och intäktsbortfall.</p><span class="go">Räkna →</span></a>
+    <a class="tile" href="#roi"><span class="ic">📈</span><h3>ROI-plan</h3><p>När betalar resan sig? Återbetalningstid och kurva.</p><span class="go">Räkna ROI →</span></a>
+    <a class="tile" href="#mojligheter"><span class="ic">💡</span><h3>Möjligheter</h3><p>Maskiner, produkter, leverantörer och nätverk.</p><span class="go">Utforska →</span></a>
+    <a class="tile" href="#content"><span class="ic">🎥</span><h3>Content & PR</h3><p>YouTube, sociala medier, blogg och media.</p><span class="go">Se planen →</span></a>
+    <a class="tile" href="#drift"><span class="ic">🧳</span><h3>Bokning & drift</h3><p>Från resebeslut till avresa – checklista.</p><span class="go">Checklista →</span></a>
+    <a class="tile" href="#kallor"><span class="ic">🔗</span><h3>Källor</h3><p>25 källor och bildkrediter.</p><span class="go">Visa →</span></a>
+  </div>
+</div></section>
+
+<!-- ============ FILM ============ -->
+<section id="film"><div class="wrap">
+  <div class="eyebrow">Inspirationsfilm · ca 1 minut</div>
+  <h2>En vecka i Seoul med Anna och Saga</h2>
+  <p class="lead">Så här skulle vistelsen kunna kännas: landning i Incheon, kongress vid COEX, klinikbesök i Gangnam, longevity i Cheongdam, K-beauty i Myeongdong, helg bland palats och hanok-hus, kaféer i Seongsu, koreansk mat och kvällar vid Hanfloden.</p>
+  <div id="filmBox"><canvas id="filmCanvas"></canvas></div>
+  <div class="hud">
+    <button class="btn" id="filmPlay">▶ Spela upp filmen</button>
+    <button class="btn ghost" id="filmFull">⛶ Helskärm</button>
+    <button class="btn ghost" id="filmRec">⬇ Ladda ner som video (.webm)</button>
+    <a class="btn ghost" href="assets/en-vecka-i-seoul.webm" download>🎞 Färdig videofil (64 s, 1280×720)</a>
+    <label class="note"><input type="checkbox" id="filmMusic" checked> Musik</label>
+    <span class="note" id="filmStatus">Laddar bilder…</span>
+  </div>
+  <p class="note">Musiken genereras direkt i webbläsaren och är fri att använda. Nedladdningen spelar in filmen i realtid (ca 1 min) med ljud – perfekt som YouTube-trailer eller Instagram-inlägg. Foton: Wikimedia Commons, fotografer anges i bild.</p>
+</div></section>
 
 <!-- ============ FLYG ============ -->
 <section id="flyg"><div class="wrap">
@@ -194,7 +252,7 @@ footer{padding:40px 0;color:var(--muted);font-size:.85rem;border-top:1px solid v
   <div class="eyebrow">Dag för dag</div>
   <h2>Åtta resefönster – 21 dagar vardera</h2>
   <p class="lead">Välj resefönster. Varje dag har två planeringsblock och ett konkret utfall. Guldmarkerade rader är resdagar, grå rader återhämtning.</p>
-  <div class="tabs" id="winTabs"></div>
+  <div class="wtiles" id="winTabs"></div>
   <div id="winBody"></div>
 </div></section>
 
@@ -428,6 +486,7 @@ footer{padding:40px 0;color:var(--muted);font-size:.85rem;border-top:1px solid v
     <li>Seoul från Namsan – <a href="https://commons.wikimedia.org/wiki/File:Seoul_from_Namsan.jpg" target="_blank" rel="noopener">kallerna, Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
     <li>Kvällsvy från N Seoul Tower – <a href="https://commons.wikimedia.org/wiki/File:City_of_Seoul_View_From_N_Seoul_Tower.JPG" target="_blank" rel="noopener">Penmerahpenbiru, Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></li>
     <li>Bongeunsa i Gangnam – <a href="https://commons.wikimedia.org/wiki/File:Bongeunsa_Seoul_9.jpg" target="_blank" rel="noopener">kallerna, Wikimedia Commons</a> · CC BY-SA 4.0</li>
+    <li>Filmen och galleriet: *Youngjin (CC BY-SA 3.0), Dr. Thomas Liptak, Christophe95, Sgroey, Basile Morin, CartoonChess, JIP, kallerna (CC BY-SA 4.0), Ox1997cow (CC BY 3.0), Wvdp (CC0) – alla via <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a>.</li>
     <li>Övriga platsbilder hämtas från Wikimedia Commons (se länk under varje bild). Pressbilder från KIMES, AMWC, Marriott m.fl. visas via länk till respektive källa.</li>
     <li>Porträtt av Anna och Saga – privat bild, används med tillstånd.</li>
   </ul>
@@ -435,6 +494,7 @@ footer{padding:40px 0;color:var(--muted);font-size:.85rem;border-top:1px solid v
 
 <footer><div class="wrap">Jobbreseplan Seoul 2027–2028 · Anna Hedlund Leijon & Saga Johansson · <a href="https://www.snyggochstil.com/" target="_blank" rel="noopener">Estetisk Longevityklinik, Nackabacken 7A, Nacka</a>. Agendorna är reseförslag; belopp är planeringsintervall. Kartdata © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-bidragsgivare.</div></footer>
 
+<a id="toTop" href="#oversikt">▦ Översikt</a>
 <script src="plan-data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
@@ -468,6 +528,9 @@ const P={
  myeong:{n:'Myeongdong – K-beauty-gatan',c:[37.5636,126.9850],t:'content',q:'Myeongdong Seoul',u:'https://english.visitseoul.net/',d:'Hudvårdsbutiker tätt i tätt – produktspaning.'},
  garosu:{n:'Garosu-gil, Sinsa',c:[37.5210,127.0230],t:'content',q:'Garosu-gil Seoul',u:'https://english.visitseoul.net/',d:'Mode, stil och kaféer – Sagas stylistavsnitt.'},
  seongsu:{n:'Seongsu-dong',c:[37.5446,127.0557],t:'content',q:'Seongsu-dong Seoul',u:'https://english.visitseoul.net/',d:'Popup-butiker och trendiga varumärken.'},
+ bukchon:{n:'Bukchon Hanok Village',c:[37.5826,126.9830],t:'content',q:'Bukchon Hanok Village',u:'https://english.visitseoul.net/',d:'Hanok-hus i gyllene timmen – vloggmiljö.'},
+ palace:{n:'Gyeongbokgung-palatset',c:[37.5796,126.9770],t:'content',q:'Gyeongbokgung Palace',u:'https://english.visitseoul.net/',d:'Kungligt palats – kultur under helgen.'},
+ banpo:{n:'Banpo-bron, regnbågsfontänen',c:[37.5121,126.9960],t:'content',q:'Banpo Bridge Moonlight Rainbow Fountain',u:'https://english.visitseoul.net/',d:'Ljusshow över Hanfloden på kvällen.'},
  swe:{n:'Sveriges ambassad / Business Sweden',c:[37.5660,126.9757],t:'net',q:'Embassy of Sweden Seoul',u:'https://www.swedenabroad.se/en/about-sweden-non-swedish-citizens/south-korea/business-and-trade-with-sweden/business-sweden/',d:'ask.korea@business-sweden.se'}
 };
 const COL={event:'#e2715f',clinic:'#1f6fd1',net:'#2f7d5b',hotel:'#b88a4a',content:'#7b4fb5'};
@@ -492,7 +555,7 @@ const W=[
 
 /* ---------- program tabs ---------- */
 const winTabs=document.getElementById('winTabs'),winBody=document.getElementById('winBody');
-PLAN.forEach((p,i)=>{const b=document.createElement('button');b.textContent=W[i].key+' · '+p.span.trim().replace(/ 20\d\d$/,'').toLowerCase();b.onclick=()=>showWin(i);winTabs.appendChild(b)});
+PLAN.forEach((p,i)=>{const b=document.createElement('button');b.innerHTML=`<strong>${esc(W[i].key)}</strong><span>${esc(p.span.trim())}</span><span class="pill ${W[i].st}" style="align-self:flex-start">${esc(W[i].tag)}</span>`;b.onclick=()=>{showWin(i);winBody.scrollIntoView({behavior:'smooth',block:'start'})};winTabs.appendChild(b)});
 function linkSrc(s){return esc(s).replace(/\[(\d+)(?:[–-](\d+))?(?:,\s*(\d+)(?:[–-](\d+))?)*\]/g,m=>`<a href="#kallor">${m}</a>`)}
 function showWin(i){
  [...winTabs.children].forEach((b,j)=>b.classList.toggle('on',i===j));
@@ -541,8 +604,14 @@ showWin(5);
 (function(){const G=[
  ['Seoul_from_Namsan.jpg','Seoul från Namsan','kallerna · CC BY-SA 4.0','tower'],
  ['City_of_Seoul_View_From_N_Seoul_Tower.JPG','Kvällsvy från N Seoul Tower','Penmerahpenbiru · CC BY 3.0','tower'],
- ['Bongeunsa_Seoul_9.jpg','Bongeunsa mitt emot COEX','kallerna · CC BY-SA 4.0','bong']];
- const extra=[['coex','COEX – KIMES & Cosmobeauty'],['gic','Grand InterContinental Parnas – AMWC'],['chaum','Chaum, Cheongdam'],['smc','Samsung Medical Center'],['myeong','Myeongdong – K-beauty'],['garosu','Garosu-gil – stil & mode']];
+ ['Bongeunsa_Seoul_9.jpg','Bongeunsa mitt emot COEX','kallerna · CC BY-SA 4.0','bong'],
+ ['Seoul,_Gangnam_District,_COEX_Mall,_Starfield_Library.jpg','Starfield Library i COEX','Dr. Thomas Liptak · CC BY-SA 4.0','coex'],
+ ['Myeongdong_night_market_seoul_4.jpg','Myeongdong – K-beauty och gatumat','Sgroey · CC BY-SA 4.0','myeong'],
+ ['Traditional_hanok_houses_at_golden_hour_in_Bukchon_Hanok_Village_in_Seoul.jpg','Bukchon Hanok Village','Basile Morin · CC BY-SA 4.0','bukchon'],
+ ['Flowery_cafe_in_Seongsu-dong.jpg','Kafé i Seongsu-dong','CartoonChess · CC BY-SA 4.0','seongsu'],
+ ['Front_view_of_the_Imperial_Throne_Hall_Geunjeongjeon_at_Gyeongbokgung_Palace_with_blue_sky_in_Seoul.jpg','Gyeongbokgung-palatset','Basile Morin · CC BY-SA 4.0','palace'],
+ ['Banpo_Bridge_Moonlight_Rainbow_Fountain_at_night_-_2023-08-14.jpg','Regnbågsfontänen, Banpo-bron','Wvdp · CC0','banpo']];
+ const extra=[['gic','Grand InterContinental Parnas – AMWC'],['chaum','Chaum, Cheongdam'],['smc','Samsung Medical Center'],['garosu','Garosu-gil – stil & mode']];
  let h=G.map(g=>`<figure class="card" style="padding:12px"><img loading="lazy" src="${WM(g[0])}" alt="${esc(g[1])}"><figcaption><strong>${esc(g[1])}</strong> · <a href="https://commons.wikimedia.org/wiki/File:${g[0]}" target="_blank" rel="noopener">${esc(g[2])}</a> · <a href="${gmap(P[g[3]].q)}" target="_blank" rel="noopener">Karta</a></figcaption></figure>`).join('');
  h+=extra.map(([k,t])=>`<div class="card"><div class="eyebrow">${esc({event:'Kongress & mässa',clinic:'Klinik',content:'Content & stil',hotel:'Hotell',net:'Nätverk'}[P[k].t])}</div><h3>${esc(t)}</h3><p>${esc(P[k].d)}</p><p class="links"><a href="${P[k].u}" target="_blank" rel="noopener">Webbplats ↗</a><a href="https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(P[k].q)}&title=Special:MediaSearch&type=image" target="_blank" rel="noopener">Bilder ↗</a><a href="${gmap(P[k].q)}" target="_blank" rel="noopener">Karta ↗</a></p></div>`).join('');
  document.getElementById('gallery').innerHTML=h;})();
@@ -717,5 +786,7 @@ loadScen();
  };
 })();
 </script>
+<script src="film.js"></script>
+<script>addEventListener("scroll",()=>document.getElementById("toTop").classList.toggle("show",scrollY>innerHeight*1.2),{passive:true});</script>
 </body>
 </html>

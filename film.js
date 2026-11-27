@@ -1,0 +1,131 @@
+/* Inspirationsfilm: "En vecka i Seoul" – ca 62 s, canvas + WebAudio, kan spelas in som .webm */
+(function(){
+const SCENES=[
+ {f:'Q31178924 ICN Terminal 2 01.jpg',k:'Dag 1',t:'Landning i Incheon',s:'Välkomna till Korea – AREX in till stan på 45 minuter',c:'*Youngjin · CC BY-SA 3.0',z:[1.0,1.12],p:[[.5,.5],[.45,.55]]},
+ {f:'Seoul from Namsan.jpg',k:'Dag 1',t:'Seoul breder ut sig',s:'Tio miljoner människor, berg och Hanfloden',c:'kallerna · CC BY-SA 4.0',z:[1.15,1.0],p:[[.6,.5],[.5,.5]]},
+ {f:'Seoul, Gangnam District, COEX Mall, Starfield Library.jpg',k:'Dag 2–3',t:'Kongress vid COEX',s:'AMWC, KIMES och Cosmobeauty – framtidens estetik',c:'Dr. Thomas Liptak · CC BY-SA 4.0',z:[1.0,1.14],p:[[.5,.45],[.5,.5]]},
+ {f:'Gangnam-daero.jpg',k:'Dag 4',t:'Klinikbesök i Gangnam',s:'Se hur världens skönhetskliniker arbetar',c:'Christophe95 · CC BY-SA 4.0',z:[1.12,1.0],p:[[.45,.5],[.55,.5]]},
+ {f:'Lotte World Tower near Cheongdam Bridge.jpg',k:'Dag 5',t:'Longevity i Cheongdam',s:'Mätning, uppföljning och medlemskap – Chaum-modellen',c:'Ox1997cow · CC BY 3.0',z:[1.0,1.1],p:[[.4,.5],[.6,.5]]},
+ {f:'Myeongdong night market seoul 4.jpg',k:'Kväll',t:'K-beauty i Myeongdong',s:'Serum, SPF och ampuller – hudvårdens huvudstad',c:'Sgroey · CC BY-SA 4.0',z:[1.12,1.0],p:[[.5,.5],[.5,.45]]},
+ {f:'Bongeunsa Seoul 9.jpg',k:'Paus',t:'Andrum vid Bongeunsa',s:'Ett tusenårigt tempel mitt emot mässhallen',c:'kallerna · CC BY-SA 4.0',z:[1.0,1.12],p:[[.5,.5],[.55,.45]]},
+ {f:'Front view of the Imperial Throne Hall Geunjeongjeon at Gyeongbokgung Palace with blue sky in Seoul.jpg',k:'Helg',t:'Kungliga Gyeongbokgung',s:'Historia, hanbok och färger att inspireras av',c:'Basile Morin · CC BY-SA 4.0',z:[1.12,1.0],p:[[.5,.55],[.5,.5]]},
+ {f:'Traditional hanok houses at golden hour in Bukchon Hanok Village in Seoul.jpg',k:'Helg',t:'Vlogg i Bukchon',s:'Gyllene timmen bland hanok-husen',c:'Basile Morin · CC BY-SA 4.0',z:[1.0,1.12],p:[[.4,.5],[.55,.5]]},
+ {f:'Flowery cafe in Seongsu-dong.jpg',k:'Stil',t:'Kaféer i Seongsu',s:'Seouls kreativa kvarter – stil, mode och trender',c:'CartoonChess · CC BY-SA 4.0',z:[1.12,1.0],p:[[.5,.5],[.5,.55]]},
+ {f:'Bibimbap at restaurant Korean Kitchen.jpg',k:'Smaka',t:'Koreansk mat',s:'Bibimbap, kimchi och långa middagar',c:'JIP · CC BY-SA 4.0',z:[1.0,1.15],p:[[.5,.5],[.5,.5]]},
+ {f:'Banpo Bridge Moonlight Rainbow Fountain at night - 2023-08-14.jpg',k:'Kväll',t:'Regnbågsfontänen vid Hanfloden',s:'Ljusshow över Banpo-bron',c:'Wvdp · CC0',z:[1.1,1.0],p:[[.55,.5],[.45,.5]]},
+ {f:'N Seoul Tower view 2.jpg',k:'Hemresa',t:'Hem med nya idéer',s:'Nya behandlingar, partners – och en publik som vill följa med',c:'kallerna · CC BY-SA 4.0',z:[1.0,1.1],p:[[.5,.5],[.5,.45]]}
+];
+const INTRO=3.2,SCN=4.3,OUTRO=5,FADE=.9;
+const TOTAL=INTRO+SCENES.length*SCN+OUTRO;
+window.FILM_SCENES=SCENES;
+
+const cv=document.getElementById('filmCanvas'),ctx=cv.getContext('2d');
+const W=1280,H=720;cv.width=W;cv.height=H;
+const faces=new Image();faces.src='assets/anna-saga.webp';
+let ready=0;const imgs=[];
+const status=document.getElementById('filmStatus');
+
+// hämta direkta (CORS-vänliga) miniatyr-URL:er från Wikimedia Commons API
+fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=1600&titles='+encodeURIComponent(SCENES.map(s=>'File:'+s.f).join('|')))
+ .then(r=>r.json()).then(j=>{
+  const u={};Object.values(j.query.pages).forEach(p=>{if(p.imageinfo)u[p.title.replace('File:','')]=p.imageinfo[0].thumburl});
+  // API normaliserar titlar (understreck→mellanslag) – matcha robust
+  const norm=s=>s.replace(/_/g,' ');
+  SCENES.forEach((s,i)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=im.onerror=()=>{ready++;upd()};im.src=u[norm(s.f)]||('https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(s.f)+'?width=1600');imgs[i]=im});
+ }).catch(()=>{status.textContent='Kunde inte hämta bilderna – kontrollera internetanslutningen.'});
+function upd(){status.textContent=ready<SCENES.length?`Laddar bilder ${ready}/${SCENES.length}…`:'Klar – tryck på Spela upp';if(ready>=SCENES.length&&!playing)render(0)}
+
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function cover(im,z,px,py,alpha){
+ if(!im||!im.naturalWidth)return;
+ const r=Math.max(W/im.naturalWidth,H/im.naturalHeight)*z,w=im.naturalWidth*r,h=im.naturalHeight*r;
+ const x=(W-w)*px,y=(H-h)*py;ctx.globalAlpha=alpha;ctx.drawImage(im,x,y,w,h);ctx.globalAlpha=1}
+function face(cx,cy,r,fx,fy){
+ ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=20;ctx.fill();ctx.shadowBlur=0;ctx.clip();
+ if(faces.naturalWidth){const iw=faces.naturalWidth,ih=faces.naturalHeight,cs=iw*.42;ctx.drawImage(faces,fx*iw-cs/2,fy*ih-cs/2,cs,cs,cx-r,cy-r,r*2,r*2)}
+ ctx.restore();ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke()}
+function grad(){const g=ctx.createLinearGradient(0,H*.45,0,H);g.addColorStop(0,'rgba(10,14,28,0)');g.addColorStop(1,'rgba(10,14,28,.82)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+function text(s,x,y,font,col,a,align){ctx.globalAlpha=a;ctx.font=font;ctx.fillStyle=col;ctx.textAlign=align||'left';ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=12;ctx.fillText(s,x,y);ctx.shadowBlur=0;ctx.globalAlpha=1;ctx.textAlign='left'}
+
+function render(t){
+ ctx.fillStyle='#0b1020';ctx.fillRect(0,0,W,H);
+ if(t<INTRO){ // intro-kort
+  const a=Math.min(1,t/.8);
+  cover(imgs[1],1.25-t*.03,.5,.5,.35);ctx.fillStyle='rgba(11,16,32,.55)';ctx.fillRect(0,0,W,H);
+  face(W/2-80,H/2-60,70,.30,.43);face(W/2+80,H/2-60,70,.715,.47);
+  text('Anna & Saga i Seoul',W/2,H/2+90,'italic 600 64px "Cormorant Garamond", Georgia, serif','#fff',a,'center');
+  text('EN MÖJLIG VISTELSE · JOBBRESA 2027',W/2,H/2+135,'600 20px Inter, sans-serif','#ffd2c8',a,'center');
+ } else if(t<INTRO+SCENES.length*SCN){
+  const st=t-INTRO,i=Math.floor(st/SCN),lt=st-i*SCN,s=SCENES[i];
+  const draw=(k,l)=>{const S=SCENES[k],u=Math.min(1,l/(SCN+FADE)),e=ease(u);
+   cover(imgs[k],S.z[0]+(S.z[1]-S.z[0])*e,S.p[0][0]+(S.p[1][0]-S.p[0][0])*e,S.p[0][1]+(S.p[1][1]-S.p[0][1])*e,1)};
+  draw(i,lt);
+  if(i>0&&lt<FADE){ctx.save();ctx.globalAlpha=1-lt/FADE;draw(i-1,lt+SCN);ctx.restore()}
+  if(i===0&&lt<FADE){ctx.fillStyle=`rgba(11,16,32,${1-lt/FADE})`;ctx.fillRect(0,0,W,H)}
+  grad();
+  const a=Math.max(0,Math.min(1,(lt-.35)/.6))*Math.min(1,(SCN-lt)/.5),dy=(1-a)*18;
+  text(s.k.toUpperCase(),64,H-150+dy,'700 18px Inter, sans-serif','#ffb4a5',a);
+  text(s.t,62,H-95+dy,'600 58px "Cormorant Garamond", Georgia, serif','#fff',a);
+  text(s.s,64,H-55+dy,'500 22px Inter, sans-serif','rgba(255,255,255,.9)',a);
+  text('Foto: '+s.c+' · Wikimedia Commons',W-20,H-16,'500 12px Inter, sans-serif','rgba(255,255,255,.65)',1,'right');
+  // små porträtt i hörnet
+  face(W-110,70,32,.30,.43);face(W-50,70,32,.715,.47);
+  // dagsindikator
+  for(let d=0;d<SCENES.length;d++){ctx.fillStyle=d<=i?'#ff8a73':'rgba(255,255,255,.3)';ctx.fillRect(64+d*26,40,20,4)}
+ } else { // slutkort
+  const lt=t-INTRO-SCENES.length*SCN,a=Math.min(1,lt/.9);
+  cover(imgs[SCENES.length-1],1.1+lt*.01,.5,.45,1);ctx.fillStyle=`rgba(11,16,32,${.35+.4*a})`;ctx.fillRect(0,0,W,H);
+  face(W/2-75,H/2-90,62,.30,.43);face(W/2+75,H/2-90,62,.715,.47);
+  text('Seoul Glow',W/2,H/2+40,'italic 600 76px "Cormorant Garamond", Georgia, serif','#fff',a,'center');
+  text('Anna & Saga · Estetisk Longevityklinik, Nacka',W/2,H/2+88,'500 24px Inter, sans-serif','#fff',a,'center');
+  text('snyggochstil.com  ·  följ resan på YouTube & Instagram',W/2,H/2+128,'600 20px Inter, sans-serif','#ffd2c8',a,'center');
+  if(lt>OUTRO-1){ctx.fillStyle=`rgba(0,0,0,${lt-(OUTRO-1)})`;ctx.fillRect(0,0,W,H)}
+ }
+ // progress
+ ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(0,H-4,W,4);ctx.fillStyle='#e2715f';ctx.fillRect(0,H-4,W*Math.min(1,t/TOTAL),4);
+}
+
+/* ---------- musik (genererad, inga upphovsrättsskyddade spår) ---------- */
+let ac=null,master=null,dest=null;
+function startMusic(){
+ ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0;
+ dest=ac.createMediaStreamDestination();master.connect(ac.destination);master.connect(dest);
+ const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;lp.connect(master);
+ const dl=ac.createDelay();dl.delayTime.value=.375;const fb=ac.createGain();fb.gain.value=.35;dl.connect(fb);fb.connect(dl);dl.connect(lp);
+ const now=ac.currentTime+.05;
+ master.gain.setValueAtTime(0,now);master.gain.linearRampToValueAtTime(.22,now+2);master.gain.setValueAtTime(.22,now+TOTAL-3);master.gain.linearRampToValueAtTime(0,now+TOTAL);
+ const mtof=m=>440*Math.pow(2,(m-69)/12);
+ const prog=[[53,57,60,64],[57,60,64,67],[50,53,57,60,64],[48,52,55,59],[46,50,53,57],[48,52,55,60]]; // Fmaj7 Am7 Dm9 Cmaj7 Bbmaj7 C
+ const bar=4.3;
+ for(let b=0;b*bar<TOTAL;b++){
+  const ch=prog[b%prog.length],t0=now+b*bar;
+  ch.forEach(n=>{[ -6,6].forEach(det=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=mtof(n);o.detune.value=det;
+   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.035,t0+1.2);g.gain.linearRampToValueAtTime(.0,t0+bar+.6);o.connect(g);g.connect(lp);o.start(t0);o.stop(t0+bar+.7)})});
+  const bass=ac.createOscillator(),bg=ac.createGain();bass.type='sine';bass.frequency.value=mtof(ch[0]-12);bg.gain.setValueAtTime(0,t0);bg.gain.linearRampToValueAtTime(.12,t0+.3);bg.gain.linearRampToValueAtTime(0,t0+bar);bass.connect(bg);bg.connect(lp);bass.start(t0);bass.stop(t0+bar+.1);
+  if(b>0&&b*bar<TOTAL-5){const arp=[0,2,1,3,2,1,3,2];for(let k=0;k<8;k++){const tt=t0+k*bar/8,n=ch[arp[k]%ch.length]+12,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=mtof(n);
+   g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(.06,tt+.01);g.gain.exponentialRampToValueAtTime(.0005,tt+.9);o.connect(g);g.connect(lp);g.connect(dl);o.start(tt);o.stop(tt+1)}}
+ }
+}
+function stopMusic(){if(ac){try{ac.close()}catch(e){}ac=null}}
+
+/* ---------- uppspelning ---------- */
+let playing=false,t0=0,rec=null,raf=0;
+const playBtn=document.getElementById('filmPlay'),recBtn=document.getElementById('filmRec'),musicChk=document.getElementById('filmMusic');
+function loop(){const t=(performance.now()-t0)/1000;render(Math.min(t,TOTAL));if(t<TOTAL&&playing){raf=requestAnimationFrame(loop)}else end()}
+function play(){if(ready<SCENES.length){status.textContent='Bilderna laddar fortfarande – vänta ett ögonblick.';return}
+ cancelAnimationFrame(raf);stopMusic();if(musicChk.checked)startMusic();playing=true;t0=performance.now();playBtn.textContent='■ Stoppa';status.textContent='Spelar… ca '+Math.round(TOTAL)+' sekunder';loop()}
+function end(){playing=false;stopMusic();playBtn.textContent='▶ Spela upp filmen';if(rec&&rec.state==='recording')rec.stop();else status.textContent='Klar – tryck på Spela upp'}
+playBtn.onclick=()=>playing?end():play();
+recBtn.onclick=()=>{
+ if(!cv.captureStream||!window.MediaRecorder){alert('Videoinspelning stöds inte i den här webbläsaren. Prova Chrome eller Edge.');return}
+ if(ready<SCENES.length)return;
+ play();const vs=cv.captureStream(30);const tracks=[...vs.getVideoTracks()];if(dest)tracks.push(...dest.stream.getAudioTracks());
+ const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+ const chunks=[];rec=new MediaRecorder(new MediaStream(tracks),{mimeType:mime,videoBitsPerSecond:8e6});
+ rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+ rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.download='anna-saga-en-vecka-i-seoul.webm';a.click();status.textContent='Videon är nedladdad ✔';recBtn.disabled=false;rec=null};
+ rec.start();recBtn.disabled=true;status.textContent='Spelar in hela filmen (ca '+Math.round(TOTAL)+' s) – låt fliken vara öppen…';
+};
+document.getElementById('filmFull').onclick=()=>{const b=document.getElementById('filmBox');(b.requestFullscreen||b.webkitRequestFullscreen).call(b)};
+window._filmRender=render;
+})();
