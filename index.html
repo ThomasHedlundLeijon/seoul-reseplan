@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seoul Jobbresa – Anna & Saga</title>
+<meta name="description" content="Interaktiv jobbreseplan till Seoul 2027–2028 för Anna och Saga, Estetisk Longevityklinik i Nacka: resefönster, kartor, flygvideo, kostnadskalkylator, ROI och content-plan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{
+  --bg:#fbf7f4;--surface:#ffffff;--surface2:#f4ece6;--ink:#1d2333;--muted:#5d6273;--line:#e6dcd4;
+  --coral:#e2715f;--coral-d:#c4513f;--navy:#1f2a44;--gold:#b88a4a;--ok:#2f7d5b;--warn:#b5671c;--bad:#b23b3b;
+  --shadow:0 10px 30px rgba(31,42,68,.08);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12151d;--surface:#1a1f2b;--surface2:#222838;--ink:#eef0f5;--muted:#a3a9ba;--line:#2e3547;
+  --coral:#f08a78;--coral-d:#f4a08f;--navy:#9fb3e0;--gold:#d8ad6c;--ok:#5cc196;--warn:#e3a05a;--bad:#ec7b7b;--shadow:0 10px 30px rgba(0,0,0,.35);}}
+:root[data-theme="dark"]{
+  --bg:#12151d;--surface:#1a1f2b;--surface2:#222838;--ink:#eef0f5;--muted:#a3a9ba;--line:#2e3547;
+  --coral:#f08a78;--coral-d:#f4a08f;--navy:#9fb3e0;--gold:#d8ad6c;--ok:#5cc196;--warn:#e3a05a;--bad:#ec7b7b;--shadow:0 10px 30px rgba(0,0,0,.35);}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:hidden}
+a{color:var(--coral-d)}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.15;margin:0 0 .5em}
+h2{font-size:clamp(2rem,4vw,2.8rem)}
+h3{font-size:1.5rem}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+section{padding:64px 0;border-top:1px solid var(--line)}
+.eyebrow{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--coral-d);font-weight:700;margin-bottom:.5rem}
+.lead{font-size:1.1rem;color:var(--muted);max-width:780px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.pill{display:inline-block;font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--surface2);color:var(--ink);margin:2px 4px 2px 0}
+.pill.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.pill.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:99px;padding:10px 18px;font:600 .9rem Inter,sans-serif;cursor:pointer;background:var(--coral);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:hover{filter:brightness(1.05)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* nav */
+nav.top{position:sticky;top:0;z-index:1000;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;gap:6px;align-items:center;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+nav.top a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:.85rem;font-weight:600;padding:6px 10px;border-radius:99px}
+nav.top a:hover{background:var(--surface2);color:var(--ink)}
+nav.top .brand{white-space:nowrap;color:var(--ink);font-family:"Cormorant Garamond",serif;font-size:1.15rem;margin-right:8px}
+#themeBtn{margin-left:auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:5px 10px;cursor:pointer}
+/* hero */
+.hero{position:relative;min-height:88vh;display:flex;align-items:flex-end;color:#fff;border:0;padding:0;
+  background:linear-gradient(180deg,rgba(15,20,35,.15) 0%,rgba(15,20,35,.75) 75%),url("https://commons.wikimedia.org/wiki/Special:FilePath/Seoul_from_Namsan.jpg?width=2000") center/cover no-repeat}
+.hero .wrap{padding-bottom:56px;padding-top:120px;width:100%}
+.hero h1{font-size:clamp(2.6rem,7vw,5.2rem);margin:.1em 0 .2em}
+.hero p{max-width:640px;font-size:1.1rem;opacity:.93}
+.hero .eyebrow{color:#ffd2c8}
+.duo{display:flex;align-items:center;gap:14px;margin:18px 0}
+.face{width:86px;height:86px;border-radius:50%;border:3px solid #fff;background-image:url(assets/anna-saga.webp);background-repeat:no-repeat;box-shadow:0 6px 20px rgba(0,0,0,.35);flex:none}
+.face.anna{background-size:210%;background-position:24% 40%}
+.face.saga{background-size:210%;background-position:78% 46%}
+.credit{position:absolute;right:12px;bottom:8px;font-size:.7rem;opacity:.75}
+.credit a{color:#fff}
+/* flight */
+#globeBox{position:relative;background:radial-gradient(circle at 50% 40%,#1d2a4d,#0b1020 70%);border-radius:22px;overflow:hidden;aspect-ratio:16/10;max-height:640px;width:100%}
+#globe{width:100%;height:100%;display:block}
+.hud{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.hud .stat{font-variant-numeric:tabular-nums;font-weight:600}
+input[type=range]{accent-color:var(--coral)}
+/* windows */
+.wtable tr.best td{background:color-mix(in srgb,var(--coral) 8%,transparent)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+.tabs button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:7px 14px;cursor:pointer;font:600 .85rem Inter}
+.tabs button.on{background:var(--navy);color:var(--bg);border-color:var(--navy)}
+.week{margin-top:22px}
+.week h4{margin:0 0 4px;font-size:1.05rem}
+.daytbl td:first-child{white-space:nowrap;font-weight:600}
+.daytbl tr.flight td{background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.daytbl tr.rest td{color:var(--muted)}
+.evhead{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
+@media (max-width:760px){.evhead{grid-template-columns:1fr}}
+.evimg{border-radius:14px;width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--surface2)}
+.links a{display:inline-block;margin:2px 10px 2px 0;font-weight:600;font-size:.9rem}
+#map{height:560px;border-radius:18px;border:1px solid var(--line)}
+@media (max-width:600px){#map{height:420px}}
+.legend span{display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-size:.85rem}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.gal figure{margin:0}
+.gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px}
+.gal figcaption{font-size:.8rem;color:var(--muted);margin-top:6px}
+/* calc */
+.calc label{display:flex;justify-content:space-between;gap:10px;font-size:.9rem;padding:6px 0;border-bottom:1px dashed var(--line)}
+.calc input[type=number]{width:110px;text-align:right;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--surface2);color:var(--ink);font:inherit}
+.calc select{border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--surface2);color:var(--ink);font:inherit}
+.big{font-family:"Cormorant Garamond",serif;font-size:2.4rem;font-weight:600;line-height:1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:14px}
+.kpi{background:var(--surface2);border-radius:14px;padding:14px}
+.kpi small{color:var(--muted);display:block;font-size:.78rem}
+.bar{height:10px;border-radius:6px;background:var(--surface2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--coral)}
+#roiChart{width:100%;height:260px}
+.check li{margin:4px 0}
+ul.clean{padding-left:18px}
+.timeline{display:grid;gap:12px}
+.timeline .t{display:grid;grid-template-columns:120px 1fr;gap:14px}
+@media (max-width:600px){.timeline .t{grid-template-columns:1fr}}
+.note{font-size:.85rem;color:var(--muted)}
+.callout{border-left:4px solid var(--coral);background:var(--surface2);padding:14px 18px;border-radius:0 14px 14px 0}
+.pitch{font-style:italic;background:var(--surface2);padding:14px;border-radius:12px}
+footer{padding:40px 0;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
+.src li{margin:6px 0;font-size:.9rem}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+  <span class="brand">Seoul 2027–28</span>
+  <a href="#flyg">Flygresan</a><a href="#reseval">Reseval</a><a href="#karta">Karta</a><a href="#program">Dag för dag</a><a href="#platser">Platser</a><a href="#kalkyl">Kalkylator</a><a href="#roi">ROI</a><a href="#mojligheter">Möjligheter</a><a href="#content">Content & PR</a><a href="#drift">Bokning</a><a href="#kallor">Källor</a>
+  <button id="themeBtn" aria-label="Byt tema">◐</button>
+</div></nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Reseplan för klinikägarna · Estetisk Longevityklinik, Nacka</div>
+    <h1>Jobbresa till Seoul</h1>
+    <div class="duo"><div class="face anna" role="img" aria-label="Anna"></div><div class="face saga" role="img" aria-label="Saga"></div>
+      <div><strong>Anna Hedlund Leijon & Saga Johansson</strong><br><span style="opacity:.85">2027–2028 · Arlanda → Incheon · åtta resefönster à 21 dagar</span></div></div>
+    <p>Från EMFACE och EXION i Nacka till kongresserna, klinikerna och leverantörerna i Seoul – och tillbaka hem med nya behandlingar, avtal, nätverk och en content-motor som gör kliniken känd.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+      <a class="btn" href="#flyg">▶ Se flygresan</a>
+      <a class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.5)" href="https://www.snyggochstil.com/" target="_blank" rel="noopener">Kliniken: snyggochstil.com</a>
+    </div>
+  </div>
+  <div class="credit">Seoul från Namsan · <a href="https://commons.wikimedia.org/wiki/File:Seoul_from_Namsan.jpg" target="_blank" rel="noopener">kallerna, Wikimedia Commons</a> · CC BY-SA 4.0</div>
+</header>
+
+<!-- ============ FLYG ============ -->
+<section id="flyg"><div class="wrap">
+  <div class="eyebrow">Animerad resa</div>
+  <h2>Anna och Saga flyger Arlanda → Helsingfors → Seoul</h2>
+  <p class="lead">Ett litet flygplan med Anna och Saga ombord följer rutten över jordklotet. Rutten via Helsingfors är det jämförelsealternativ som reseplanen föreslår (Finnair). Flygvägen öster om Helsingfors är illustrativ – dagens flyg går runt ryskt luftrum, och tiderna är ungefärliga.</p>
+  <div id="globeBox"><canvas id="globe"></canvas></div>
+  <div class="hud">
+    <button class="btn" id="playBtn">⏸ Pausa</button>
+    <button class="btn ghost" id="restartBtn">↺ Starta om</button>
+    <button class="btn ghost" id="recBtn">⏺ Spara som video (.webm)</button>
+    <label class="note">Hastighet <input type="range" id="speed" min="0.3" max="3" step="0.1" value="1"></label>
+    <span class="stat" id="flightStat">—</span>
+  </div>
+  <p class="note">Tips: ”Spara som video” spelar in en hel flygning (ca 30 s) och laddar ner den som .webm – klar att lägga i en Instagram-story, YouTube-intro eller presentation.</p>
+</div></section>
+
+<!-- ============ RESEVAL ============ -->
+<section id="reseval"><div class="wrap">
+  <div class="eyebrow">Reseval</div>
+  <h2>Jämför resefönstren</h2>
+  <div class="grid g2" style="margin:18px 0 26px">
+    <div class="card"><h3>Om ni gör en resa</h3><p>Välj <strong>juni (AMWC Korea)</strong> om ni vill få ut mer av EMFACE och EXION. AMWC Korea har tydligast bekräftat datum och plats. Förboka BTL och klinikbesök.</p></div>
+    <div class="card"><h3>Om ni gör två resor</h3><p>Kombinera <strong>april (VIVAVITA)</strong> för affärsmodell och samarbeten med <strong>juni (AMWC)</strong> för kliniskt kunskapsutbyte. Välj april först om en bred longevitysatsning är huvudmålet och venue samt program klarar bokningskontrollen.</p></div>
+  </div>
+  <div class="card tablewrap"><table class="wtable" id="wtable"></table></div>
+  <div class="callout" style="margin-top:22px"><strong>När tre veckor lönar sig.</strong> Låt kongressen ge nya kontakter och använd följande dagar till fördjupning, dokumentgranskning och en konkret pilot. Föreslagen miniminivå för tre veckor: <strong>fyra skriftligt bekräftade fackmöten</strong>, varav ett tillverkarmöte och två klinikbesök. Om mötena uteblir – korta resan till 8–10 dagar eller boka om. En resa utan kongress 2028 bör ha minst sex möten med namngivna värdar.</div>
+  <p class="note">Källor kontrollerade 27 november 2026. Agendorna är reseförslag. Externa möten, flyg, boende, pass och tolk planeras efter skriftliga besked.</p>
+</div></section>
+
+<!-- ============ KARTA ============ -->
+<section id="karta"><div class="wrap">
+  <div class="eyebrow">Kartor & resrutter</div>
+  <h2>Seoul – platser, möten och rutter</h2>
+  <p class="lead">Klicka på en markör för länkar, vägbeskrivning i Google Maps och Naver Map (bäst i Korea). Linjerna visar flygplatståget AREX Incheon → Seoul Station och tunnelbanan vidare till Samseong/COEX.</p>
+  <div class="tabs" id="mapFilter"></div>
+  <div id="map"></div>
+  <div class="legend" style="margin-top:10px">
+    <span><i class="dot" style="background:#e2715f"></i>Kongress & mässa</span>
+    <span><i class="dot" style="background:#1f6fd1"></i>Klinik & sjukhus</span>
+    <span><i class="dot" style="background:#2f7d5b"></i>Nätverk & företag</span>
+    <span><i class="dot" style="background:#b88a4a"></i>Hotell</span>
+    <span><i class="dot" style="background:#7b4fb5"></i>Content & inspiration</span>
+  </div>
+  <div class="grid g3" style="margin-top:22px">
+    <div class="card"><h3>Incheon → hotellet</h3><ol class="clean"><li><strong>AREX Express</strong> Incheon T1/T2 → Seoul Station (~43–51 min).</li><li>Linje 1/4 → byte till <strong>linje 2</strong> → Samseong (COEX/Parnas) eller Gangnam.</li><li>Alternativ: <strong>flygbuss</strong> direkt till COEX/Gangnam-hotellen, eller taxi (~60–80 min).</li></ol><a href="https://english.visitseoul.net/airport-to-seoul" target="_blank" rel="noopener">Visit Seoul: från flygplatsen</a></div>
+    <div class="card"><h3>Kongressbasen</h3><p>För AMWC, KIMES och Cosmobeauty: bo i <strong>Samseong</strong> eller närliggande Gangnam. COEX, Grand InterContinental Parnas, Westin Parnas och Bongeunsa ligger inom gångavstånd.</p><a href="https://www.google.com/maps/search/?api=1&query=COEX+Seoul" target="_blank" rel="noopener">COEX i Google Maps</a></div>
+    <div class="card"><h3>Appar att ladda ner</h3><ul class="clean"><li><a href="https://map.naver.com/" target="_blank" rel="noopener">Naver Map</a> – kollektivtrafik & gångvägar</li><li><a href="https://www.kakaomobility.com/" target="_blank" rel="noopener">Kakao T</a> – taxi</li><li><a href="https://papago.naver.com/" target="_blank" rel="noopener">Papago</a> – översättning</li><li>T-money-kort för tunnelbana</li></ul></div>
+  </div>
+</div></section>
+
+<!-- ============ PROGRAM ============ -->
+<section id="program"><div class="wrap">
+  <div class="eyebrow">Dag för dag</div>
+  <h2>Åtta resefönster – 21 dagar vardera</h2>
+  <p class="lead">Välj resefönster. Varje dag har två planeringsblock och ett konkret utfall. Guldmarkerade rader är resdagar, grå rader återhämtning.</p>
+  <div class="tabs" id="winTabs"></div>
+  <div id="winBody"></div>
+</div></section>
+
+<!-- ============ PLATSER ============ -->
+<section id="platser"><div class="wrap">
+  <div class="eyebrow">Platser & bilder</div>
+  <h2>Där det händer</h2>
+  <p class="lead">Fria bilder från Wikimedia Commons. Varje kort länkar till platsens officiella sida och karta.</p>
+  <div class="grid g3 gal" id="gallery"></div>
+</div></section>
+
+<!-- ============ KALKYL ============ -->
+<section id="kalkyl"><div class="wrap">
+  <div class="eyebrow">Budget</div>
+  <h2>Kostnadskalkylator</h2>
+  <p class="lead">Startvärdena är reseplanens planeringsintervall i SEK (två resenärer, gemensamt rum, 19 hotellnätter). Ändra fritt – allt räknas om direkt. Priser och lediga rum är inte kontrollerade för respektive datum.</p>
+  <div class="grid g2">
+    <div class="card calc">
+      <label>Scenario <select id="c_scen"><option value="low">Låg (planplanens lågnivå)</option><option value="mid" selected>Mitt</option><option value="high">Hög</option></select></label>
+      <label>Antal resenärer <input type="number" id="c_pax" value="2" min="1"></label>
+      <label>Flyg t/r per person <input type="number" id="c_flight" step="500"></label>
+      <label>Hotellnätter <input type="number" id="c_nights" value="19"></label>
+      <label>Hotell per natt (rum) <input type="number" id="c_hotel" step="50"></label>
+      <label>Antal rum <input type="number" id="c_rooms" value="1" min="1"></label>
+      <label>Mat per person och dag <input type="number" id="c_food" step="10"></label>
+      <label>Transfer & lokal transport (totalt) <input type="number" id="c_trans" step="500"></label>
+      <label>Kongress-/mässpass (totalt) <input type="number" id="c_pass" step="500"></label>
+      <label>Tolk & mötesstöd <input type="number" id="c_interp" step="500"></label>
+      <label>Försäkring & uppkoppling <input type="number" id="c_ins" step="500"></label>
+      <label>Content-utrustning (mikrofon, gimbal, ljus) <input type="number" id="c_gear" value="8000" step="500"></label>
+      <label>Reserv (%) <input type="number" id="c_res" value="10"></label>
+      <label>Förlorade klinikdagar <input type="number" id="c_days" value="15"></label>
+      <label>Förlorat täckningsbidrag per dag <input type="number" id="c_tb" value="4000" step="500"></label>
+    </div>
+    <div class="card">
+      <div class="note">Resekostnad</div><div class="big" id="o_trip">–</div>
+      <div class="note" style="margin-top:14px">Total företagskostnad inkl. intäktsbortfall</div><div class="big" style="color:var(--coral-d)" id="o_total">–</div>
+      <div id="o_bars" style="margin-top:20px"></div>
+      <p class="note" style="margin-top:14px">Referens enligt planen: total planeringsram 61 000–129 000 kr före intäktsbortfall. Med 15 klinikdagar à 4 000 kr blir den illustrativa företagskostnaden 121 000–189 000 kr. Om SIMEK-paket väljs: räkna av inkluderade hotellnätter och kongressinträde.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ ROI ============ -->
+<section id="roi"><div class="wrap">
+  <div class="eyebrow">Avkastning</div>
+  <h2>ROI-plan: när betalar resan sig?</h2>
+  <p class="lead">Fyll i era egna antaganden. Kalkylatorn tar totalkostnaden från budgeten ovan och visar återbetalningstid och ROI efter 12 månader. Siffrorna är exempel – inte prognoser.</p>
+  <div class="grid g2">
+    <div class="card calc">
+      <h3>Intäktskällor efter resan</h3>
+      <label>Nya kunder per månad från content & PR <input type="number" id="r_newc" value="3"></label>
+      <label>Snittintäkt första kur (t.ex. EMFACE-protokoll) <input type="number" id="r_price" value="14000" step="500"></label>
+      <label>Bruttomarginal behandling (%) <input type="number" id="r_mg" value="60"></label>
+      <label>Andel som köper underhåll/år (%) <input type="number" id="r_ret" value="40"></label>
+      <label>Underhållsintäkt per kund och år <input type="number" id="r_maint" value="6000" step="500"></label>
+      <label>Nytt paket/tjänst (antal sålda per månad) <input type="number" id="r_pkg" value="2"></label>
+      <label>Pris nytt paket <input type="number" id="r_pkgp" value="4500" step="250"></label>
+      <label>Hudvård/hemvård – försäljning per månad <input type="number" id="r_retail" value="5000" step="500"></label>
+      <label>Marginal hudvård (%) <input type="number" id="r_rmg" value="45"></label>
+      <label>Sponsring, samarbeten & YouTube (per månad, från mån 6) <input type="number" id="r_media" value="1500" step="500"></label>
+      <label>Startfördröjning (månader) <input type="number" id="r_delay" value="1"></label>
+      <label>Inköpsbesparing på avtal/förbrukning per år <input type="number" id="r_save" value="15000" step="1000"></label>
+    </div>
+    <div class="card">
+      <div class="kpis">
+        <div class="kpi"><small>Investering (från budget)</small><div class="big" id="k_inv" style="font-size:1.8rem">–</div></div>
+        <div class="kpi"><small>Täckningsbidrag år 1</small><div class="big" id="k_gain" style="font-size:1.8rem">–</div></div>
+        <div class="kpi"><small>ROI 12 mån</small><div class="big" id="k_roi" style="font-size:1.8rem">–</div></div>
+        <div class="kpi"><small>Återbetald efter</small><div class="big" id="k_pay" style="font-size:1.8rem">–</div></div>
+      </div>
+      <svg id="roiChart" viewBox="0 0 600 260" preserveAspectRatio="none" role="img" aria-label="Ackumulerat resultat per månad"></svg>
+      <p class="note">Kurvan: ackumulerat täckningsbidrag minus investering, månad 0–24. Under nollinjen = ännu inte återbetald.</p>
+    </div>
+  </div>
+  <div class="grid g3" style="margin-top:22px">
+    <div class="card"><h3>Dag 7</h3><p>Anna sammanställer evidens, Saga sammanställer offerter. Publicera första reseavsnittet.</p></div>
+    <div class="card"><h3>Dag 30 · 60</h3><p>Beslut om pilot, utbildning och eventuellt inköp. Dag 60: följ upp resultat, arbetsinsats och nya kunder per kanal (fråga ”Hur hittade du oss?”).</p></div>
+    <div class="card"><h3>Dag 90 · 12 mån</h3><p>Beslut om fortsatt användning eller avveckling. Efter 12 månader: jämför verkligt utfall med kalkylen ovan.</p></div>
+  </div>
+</div></section>
+
+<!-- ============ MÖJLIGHETER ============ -->
+<section id="mojligheter"><div class="wrap">
+  <div class="eyebrow">Vad resan kan leda till</div>
+  <h2>Produkter, maskiner, leverantörer och nätverk</h2>
+  <p class="lead">Korea är världsledande inom estetisk medicinteknik, skinboosters och K-beauty. Listan är en utgångspunkt för möten – allt ska kontrolleras mot CE-märkning/MDR, svensk distributör, Läkemedelsverkets och IVO:s krav innan något köps eller marknadsförs.</p>
+  <div class="grid g2">
+    <div class="card"><h3>🔬 Maskiner & teknik</h3><ul class="clean">
+      <li><strong>BTL – EMFACE & EXION</strong> (befintlig plattform): nya applikatorer, protokoll, utbildning, Clear RF. <a href="https://www.btlaesthetic.co.kr/" target="_blank" rel="noopener">BTL Korea</a></li>
+      <li><strong>HIFU & RF-microneedling från koreanska tillverkare</strong> – t.ex. <a href="https://www.classys.com/" target="_blank" rel="noopener">Classys</a>, <a href="https://www.jeisys.com/" target="_blank" rel="noopener">Jeisys</a>, <a href="https://www.lutronic.com/" target="_blank" rel="noopener">Lutronic</a>: jämför mot EXION innan investering.</li>
+      <li><strong>AI-baserad hudanalys & fotostation</strong> – standardiserad före/efter-dokumentation (stärker både kvalitet och content).</li>
+      <li><strong>LED/fotobiomodulering & hemmaenheter</strong> för eftervård mellan besök.</li>
+      <li><strong>Longevity-mätning</strong>: hudkvalitetsindex, kroppssammansättning, biomarkörer – efter Chaum/Samsung-besöken.</li></ul></div>
+    <div class="card"><h3>💉 Produkter & behandlingar</h3><ul class="clean">
+      <li><strong>Polynukleotider (PN/PDRN) & skinboosters</strong> – Korea är ursprung för flera varumärken; kräver legitimerad behandlare och svensk regelkontroll.</li>
+      <li><strong>Kombinationsprotokoll</strong>: EMFACE + EXION + skinbooster som ett ”Seoul Glow Longevity”-paket.</li>
+      <li><strong>K-beauty eftervård & återförsäljning</strong> från Cosmobeauty: barriärkrämer, SPF, ampuller – med EU-ansvarig person och CPNP-anmälan.</li>
+      <li><strong>Medlemskap & longevity-program</strong> efter Chaum-modellen: årsplan, uppföljning, mätpunkter.</li>
+      <li><strong>Glass skin-facial</strong> och koreansk hudvårdsrutin som konsultationstjänst.</li></ul></div>
+    <div class="card"><h3>🤝 Leverantörer att möta</h3><ul class="clean">
+      <li>BTL Aesthetics Korea + svensk BTL-distributör (service, utbildning, uppgraderingar)</li>
+      <li>Utställare på <a href="https://www.coex.co.kr/" target="_blank" rel="noopener">KIMES</a> (medicinteknik) och <strong>Cosmobeauty Seoul</strong> (hudvård)</li>
+      <li>Utställare på <a href="https://www.amwc-korea.com/" target="_blank" rel="noopener">AMWC Korea</a> och <a href="https://www.vivavitaexpos.com/calendar/" target="_blank" rel="noopener">VIVAVITA</a></li>
+      <li>EU-distributörer av koreanska varumärken (för enkel import, garanti och service)</li>
+      <li>Fotostation-/AI-leverantörer med GDPR-anpassad datalagring</li></ul>
+      <p class="note">Begär samma uppgifter i varje offert: pris, förbrukning, service, garanti, leveranstid, utbildning, EU-dokumentation.</p></div>
+    <div class="card"><h3>🌏 Nätverk</h3><ul class="clean">
+      <li><a href="https://www.swedenabroad.se/en/about-sweden-non-swedish-citizens/south-korea/business-and-trade-with-sweden/business-sweden/" target="_blank" rel="noopener">Business Sweden Seoul</a> – ask.korea@business-sweden.se</li>
+      <li><a href="https://www.kotra.or.kr/" target="_blank" rel="noopener">KOTRA</a> – Koreas handelsfrämjare, matchmaking med exportörer</li>
+      <li><a href="https://www.khidi.or.kr/" target="_blank" rel="noopener">KHIDI</a> – Korea Health Industry Development Institute</li>
+      <li><a href="https://english.visitseoul.net/entertainment/Seoul-Bio-Hub/ENP023538" target="_blank" rel="noopener">Seoul Bio Hub</a> – biomedicinska startups</li>
+      <li>Kliniker i Gangnam/Cheongdam via <a href="https://www.btlaesthetic.co.kr/hospital/" target="_blank" rel="noopener">BTL:s kliniklista</a></li>
+      <li>Talare, KOLs och kreatörer från AMWC/VIVAVITA → framtida intervjuer på YouTube</li></ul></div>
+  </div>
+  <div class="card" style="margin-top:18px"><h3>Möten och ansvar (från reseplanen)</h3><div class="tablewrap"><table>
+    <tr><th>Mötesmål</th><th>Vad ni vill få svar på</th><th>Kontaktväg</th></tr>
+    <tr><td>BTL Aesthetics Korea</td><td>Vilka utfall och utbildningar är dokumenterade för EMFACE och respektive EXION-applikator? Vad kan svensk support bekräfta?</td><td><a href="https://www.btlaesthetic.co.kr/" target="_blank" rel="noopener">BTL Korea</a> + svensk distributör</td></tr>
+    <tr><td>Chaum i Cheongdam</td><td>Hur går kunden från konsultation till plan, uppföljning och eventuell medicinsk remiss? Vilka mått används?</td><td><a href="https://en.chaum.net/chaum/Internationalhealthcare.cha" target="_blank" rel="noopener">Chaum International Healthcare</a></td></tr>
+    <tr><td>Samsung Medical Center</td><td>Hur läggs hälsoundersökning, återkoppling och ansvar för avvikande fynd upp?</td><td><a href="https://www.samsunghospital.com/en/patient-guide/contact.do" target="_blank" rel="noopener">International Services</a></td></tr>
+    <tr><td>Seoul Bio Hub</td><td>Lokala aktörer med oberoende validering inom uppföljning, bildmätning eller klinikdrift?</td><td><a href="https://english.visitseoul.net/entertainment/Seoul-Bio-Hub/ENP023538" target="_blank" rel="noopener">Visit Seoul</a></td></tr>
+    <tr><td>Klinikchef i Gangnam</td><td>Hur planeras behandlingstid, återbesök och support?</td><td><a href="https://www.btlaesthetic.co.kr/hospital/" target="_blank" rel="noopener">BTL:s kliniklista</a></td></tr>
+    <tr><td>Business Sweden i Seoul</td><td>Kontaktvägar till branschaktörer och svenska import-/distributionspartner?</td><td>ask.korea@business-sweden.se</td></tr>
+  </table></div>
+  <div class="grid g3" style="margin-top:14px">
+    <div><strong>Anna</strong> granskar evidens, avsett användningsområde, patientsäkerhet, utbildningsbehov och uppföljning.</div>
+    <div><strong>Saga</strong> granskar kundresa, paketering, priser, serviceavtal, varumärke och samarbeten.</div>
+    <div><strong>Gemensamt</strong>: 20 minuters genomgång efter varje mötesdag – nästa ansvarig och datum direkt.</div>
+  </div>
+  <p class="pitch" style="margin-top:14px">”We run a longevity and aesthetic clinic in Nacka, Sweden. We are planning a professional visit to Seoul on [dates]. Could we arrange a 60-minute meeting in English to discuss [specific topic]? We would welcome written materials or an observation visit, subject to your policies. Please suggest available times, the best contact and any fee or interpreter requirement.”</p>
+  </div>
+</div></section>
+
+<!-- ============ CONTENT ============ -->
+<section id="content"><div class="wrap">
+  <div class="eyebrow">Content, media & varumärke</div>
+  <h2>Från jobbresa till kända röster inom longevity och skönhet</h2>
+  <p class="lead">Resan är perfekt råmaterial: Seoul är världens skönhetshuvudstad. Med en tydlig berättelse – <em>två svenska klinikägare som jagar framtidens föryngring i Seoul</em> – kan Anna och Saga bygga en publik som blir kunder i Nacka.</p>
+
+  <div class="grid g2" style="margin-top:10px">
+    <div class="card"><h3>🎬 YouTube – serien ”Seoul Glow”</h3><ol class="clean">
+      <li><strong>Trailer</strong>: flyganimationen från denna sida + ”Varför vi åker”.</li>
+      <li><strong>Ep 1 – Landning</strong>: Incheon, AREX, första koreanska hudvårdsbutiken.</li>
+      <li><strong>Ep 2 – Kongressen</strong>: AMWC/VIVAVITA – 5 insikter om framtidens föryngring.</li>
+      <li><strong>Ep 3 – Bakom kulisserna hos tillverkaren</strong> (med tillstånd).</li>
+      <li><strong>Ep 4 – Koreansk hudvårdsrutin testad</strong> – Anna och Saga testar var sin rutin i två veckor.</li>
+      <li><strong>Ep 5 – Longevity-kliniken</strong>: så jobbar Seoul med mätning och uppföljning.</li>
+      <li><strong>Ep 6 – Stil i Seoul</strong>: färganalys, Garosu-gil, Seongsu – Sagas stylistvinkel.</li>
+      <li><strong>Ep 7 – Hemma i Nacka</strong>: vad vi tar hem – nytt paket lanseras.</li></ol>
+      <p class="note">8–15 min per avsnitt, publicering varje vecka. Kapitelmarkeringar, svenska + engelska undertexter, sökord: <em>EMFACE, Korean skincare, longevity, ansiktslyft utan kirurgi</em>.</p></div>
+    <div class="card"><h3>📱 Sociala medier – daglig rytm under resan</h3><ul class="clean">
+      <li><strong>Instagram Reels/TikTok/YouTube Shorts</strong>: 1–2 per dag, 15–45 s. Format: ”Dag 5 i Seoul”, ”Vad kostar…”, ”Svensk vs koreansk rutin”, ”Anna testar / Saga testar”.</li>
+      <li><strong>Stories</strong>: live från mässgolvet, frågelådor ”Vad ska vi fråga tillverkaren?”.</li>
+      <li><strong>Karuseller</strong>: ”10 K-beauty-lärdomar”, ”Myter om föryngring”.</li>
+      <li><strong>LinkedIn</strong>: affärs- och kliniknytta – leverantörer och longevity-trender.</li>
+      <li><strong>Collabs</strong>: koreanska kreatörer, svenska expats i Seoul, kongressens egna konton.</li></ul></div>
+    <div class="card"><h3>✍️ Blogg på snyggochstil.com</h3><ul class="clean">
+      <li>En SEO-artikel per vecka: ”Koreansk longevity – vad funkar?”, ”EMFACE vs HIFU”, ”Seouls skönhetstrender 2027”.</li>
+      <li>Varje inlägg: inbäddad YouTube-video + CTA <strong>”Boka konsultation – Hitta mitt Longevityprotokoll”</strong>.</li>
+      <li>Nyhetsbrev: ”Brev från Seoul” varje söndag till kundregistret.</li>
+      <li>Landningssida med kampanjerbjudande för hemkomstveckan.</li></ul></div>
+    <div class="card"><h3>📰 Media & PR</h3><ul class="clean">
+      <li><strong>Lokalt</strong>: Nacka Värmdö Posten, Mitt i Nacka – ”Nackaklinik hämtar framtidens skönhet i Seoul”.</li>
+      <li><strong>Livsstil</strong>: Damernas Värld, Elle, Amelia, Mama, Expressen/Aftonbladet skönhet.</li>
+      <li><strong>Affär</strong>: Dagens Industri/Breakit – entreprenörsvinkel: svensk klinik som tar in koreansk innovation.</li>
+      <li><strong>Poddar</strong>: gästa skönhets-, hälsa- och entreprenörspoddar efter hemkomst.</li>
+      <li>Pressmaterial: pressbilder, faktablad, citat, före/efter (med samtycke).</li></ul>
+      <p class="pitch">Pitch: ”Två svenska klinikägare reser till Seoul – världens skönhetslaboratorium – för att ta hem nästa generations icke-kirurgiska föryngring till Nacka.”</p></div>
+  </div>
+
+  <div class="card" style="margin-top:18px"><h3>Kanaltratt: från tittare till kund</h3>
+    <div id="funnel"></div>
+    <p class="note">Mät varje steg: visningar → följare → länkklick → konsultationsbokningar → kurer. Använd UTM-länkar och fråga alltid ”Hur hittade du oss?”.</p></div>
+
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card"><h3>Före resan (−8 v)</h3><ul class="clean"><li>Kanalnamn, profilbild & banner</li><li>Trailer & ”Följ med oss”-kampanj</li><li>Ansök om pressackreditering / filmtillstånd på kongresser</li><li>Utrustning: telefon-gimbal, trådlösa mikrofoner, LED-ljus</li><li>Mediakit till leverantörer (samarbeten)</li></ul></div>
+    <div class="card"><h3>Under resan</h3><ul class="clean"><li>Daglig 30 min ”content-block” (efter arbetstid)</li><li>Filma b-roll varje dag: gator, mat, butiker</li><li>Saga = kamera/berättare, Anna = experten</li><li>Ladda upp råmaterial till molnet varje kväll</li><li>Logga content-tid separat från arbetstid</li></ul></div>
+    <div class="card"><h3>Efter (0–90 dagar)</h3><ul class="clean"><li>Klipp 7 YouTube-avsnitt + 40 shorts</li><li>Lanseringsevent i kliniken: ”Seoul Night”</li><li>Pressutskick + poddturné</li><li>Kampanjpaket i 6 veckor</li><li>Utvärdera KPI:er dag 30/60/90</li></ul></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card"><h3>KPI-mål (exempel, 12 mån)</h3><div class="tablewrap"><table>
+      <tr><th>Kanal</th><th>Mål</th></tr>
+      <tr><td>YouTube</td><td>2 000 prenumeranter · 100 000 visningar</td></tr>
+      <tr><td>Instagram</td><td>+5 000 följare · 3 % engagemang</td></tr>
+      <tr><td>TikTok</td><td>+8 000 följare · ett klipp &gt; 100 000 visningar</td></tr>
+      <tr><td>Media</td><td>5 artiklar · 3 poddar</td></tr>
+      <tr><td>Kliniken</td><td>6+ nya kunder/mån via content</td></tr>
+    </table></div></div>
+    <div class="card"><h3>⚖️ Regler att följa</h3><ul class="clean check">
+      <li>Märk betalda samarbeten tydligt som <strong>reklam</strong> (Konsumentverkets regler för influencers).</li>
+      <li>Estetiska behandlingar: ingen marknadsföring riktad till under 18 år; inga löften om garanterade resultat.</li>
+      <li>Skriftligt samtycke för bilder/film av kunder och patienter – i Sverige och i Korea (GDPR).</li>
+      <li>Filma bara på kongresser och kliniker med tillstånd.</li>
+      <li>Påståenden om effekt ska ha belägg – särskilt för medicintekniska produkter (Läkemedelsverket).</li></ul></div>
+  </div>
+</div></section>
+
+<!-- ============ DRIFT ============ -->
+<section id="drift"><div class="wrap">
+  <div class="eyebrow">Bokning och drift</div>
+  <h2>Från resebeslut till avresa</h2>
+  <div class="timeline">
+    <div class="t card"><strong>12–16 v före</strong><div>Välj mål och reservfönster. Begär eventbesked om lokal, behörighet, språk, program, kvitto och återbetalning. Kontakta BTL, två kliniker och en reservvärd.</div></div>
+    <div class="t card"><strong>8–12 v före</strong><div>Jämför flyg på genomgående biljett, hotell med avbokning, pass och tolk. Lås slutdatum först när ankomstmarginal och kliniktäckning fungerar.</div></div>
+    <div class="t card"><strong>4–6 v före</strong><div>Bekräfta mötesägare, plats, agenda och språk skriftligt. Stäm av pass, inresa, försäkring, eventuell medicin och täckning hemma.</div></div>
+    <div class="t card"><strong>Sista veckan</strong><div>Bekräfta hotell, flyg och möten på nytt. Lokala telefonnummer, adresser på koreanska och offlinebiljetter. Skicka arbetsprogram till redovisningsansvarig.</div></div>
+    <div class="t card"><strong>Under resan</strong><div>Registrera faktisk arbetstid, deltagande, innehåll och utlägg. Spara kvitton och tydliggör när privata pass börjar. Stäm av ombokningsläget efter första veckan.</div></div>
+  </div>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card"><h3>Flyg & hotell</h3><p>Sök ARN–ICN via Helsingfors som jämförelse (<a href="https://www.finnair.com/se-sv/flights/city-to-city/sto/sel/flyg-Stockholm-till-Seoul" target="_blank" rel="noopener">Finnair</a>). AREX förbinder Incheon med Seoul Station. <a href="https://www.marriott.com/en-us/hotels/seljw-jw-marriott-hotel-seoul/overview/" target="_blank" rel="noopener">JW Marriott</a> ligger i Seocho; Parnas är AMWC:s kongresshotell.</p></div>
+    <div class="card"><h3>Inresa & försäkring</h3><p>K-ETA-undantag gällde till 31 dec 2026 – kontrollera på nytt via <a href="https://www.swedenabroad.se/sv/om-utlandet-f%C3%B6r-svenska-medborgare/sydkorea/reseinformation/inresa-till-sydkorea/" target="_blank" rel="noopener">Sweden Abroad</a>. Använd officiellt <a href="https://www.e-arrivalcard.go.kr/" target="_blank" rel="noopener">e-Arrival Card</a> om det krävs.</p></div>
+    <div class="card"><h3>Arbetstid & skatt</h3><p>Planera 09.30–12.30 och 13.30–16.30. <a href="https://www.skatteverket.se/privat/skatter/arbeteochinkomst/formaner/resor/konferensochstudieresa.4.6efe6285127ab4f1d25800013685.html" target="_blank" rel="noopener">Skatteverket</a> använder bl.a. minst sex effektiva arbetstimmar per dag som bedömningsstöd. Låt redovisningsansvarig bedöma upplägget före bokning.</p></div>
+  </div>
+  <div class="card" style="margin-top:18px"><h3>Vad kliniken ska få ut av resan</h3><div class="tablewrap"><table>
+    <tr><th>Fråga</th><th>Underlag att ta med till Nacka</th></tr>
+    <tr><td>EMFACE och EXION</td><td>Dokumentation för EMFACE och EXION Face, Body, RF Microneedling och Clear RF: exakt modell, avsett användningsområde, utbildningskrav, riskhantering, support i Sverige, kliniska studier med jämförelsegrupp och biverkningsdata.</td></tr>
+    <tr><td>Ny produkt eller nytt arbetssätt</td><td>Svensk/EU-leveransväg, servicekostnad, förbrukning, garantivillkor, dokumentation och ansvar. Regulatoriska krav kontrolleras med svensk sakkunnig (<a href="https://www.lakemedelsverket.se/sv/medicinteknik/vilka-regler-galler-mig/estetiska-produkter/" target="_blank" rel="noopener">Läkemedelsverket</a>, <a href="https://www.ivo.se/estetiskabehandlingar" target="_blank" rel="noopener">IVO</a>).</td></tr>
+    <tr><td>Mätbar pilot</td><td>En befintlig tjänst och ett tydligt utfall, t.ex. andel genomförda återbesök eller kompletta fotouppföljningar. Baslinje, kostnad, ansvar, tidsgräns och stoppvillkor.</td></tr>
+    <tr><td>Juni med AMWC och SIMEK</td><td>4 juni är ett aktivt val. EIMEC:s schema lägger labb-/klinikbesöket på fredagen och AMWC den 5 juni. Välj separat AMWC-pass för 4 juni om båda kongressdagarna prioriteras.</td></tr>
+  </table></div></div>
+</div></section>
+
+<!-- ============ KÄLLOR ============ -->
+<section id="kallor"><div class="wrap">
+  <div class="eyebrow">Källförteckning</div>
+  <h2>Källor och bildkrediter</h2>
+  <ol class="src" id="srcList"></ol>
+  <h3 style="margin-top:28px">Bilder</h3>
+  <ul class="src">
+    <li>Seoul från Namsan – <a href="https://commons.wikimedia.org/wiki/File:Seoul_from_Namsan.jpg" target="_blank" rel="noopener">kallerna, Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+    <li>Kvällsvy från N Seoul Tower – <a href="https://commons.wikimedia.org/wiki/File:City_of_Seoul_View_From_N_Seoul_Tower.JPG" target="_blank" rel="noopener">Penmerahpenbiru, Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></li>
+    <li>Bongeunsa i Gangnam – <a href="https://commons.wikimedia.org/wiki/File:Bongeunsa_Seoul_9.jpg" target="_blank" rel="noopener">kallerna, Wikimedia Commons</a> · CC BY-SA 4.0</li>
+    <li>Övriga platsbilder hämtas från Wikimedia Commons (se länk under varje bild). Pressbilder från KIMES, AMWC, Marriott m.fl. visas via länk till respektive källa.</li>
+    <li>Porträtt av Anna och Saga – privat bild, används med tillstånd.</li>
+  </ul>
+</div></section>
+
+<footer><div class="wrap">Jobbreseplan Seoul 2027–2028 · Anna Hedlund Leijon & Saga Johansson · <a href="https://www.snyggochstil.com/" target="_blank" rel="noopener">Estetisk Longevityklinik, Nackabacken 7A, Nacka</a>. Agendorna är reseförslag; belopp är planeringsintervall. Kartdata © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-bidragsgivare.</div></footer>
+
+<script src="plan-data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* ---------- theme ---------- */
+(function(){const b=document.getElementById('themeBtn');let t=null;try{t=localStorage.getItem('theme')}catch(e){}
+ if(t)document.documentElement.dataset.theme=t;
+ b.onclick=()=>{const dark=document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);
+  const n=dark?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}}})();
+const fmt=n=>Math.round(n).toLocaleString('sv-SE')+' kr';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const gmap=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const nmap=q=>'https://map.naver.com/p/search/'+encodeURIComponent(q);
+const WM=f=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+f+'?width=1000';
+
+/* ---------- places ---------- */
+const P={
+ icn:{n:'Incheon International Airport',c:[37.4602,126.4407],t:'net',q:'Incheon International Airport',u:'https://www.airport.kr/ap/en/index.do',d:'Ankomst. AREX, flygbuss eller taxi in till Seoul.'},
+ sst:{n:'Seoul Station (AREX)',c:[37.5547,126.9707],t:'net',q:'Seoul Station',u:'https://english.visitseoul.net/airport-to-seoul',d:'AREX Express slutstation. Byt till tunnelbana.'},
+ coex:{n:'COEX Convention & Exhibition Center',c:[37.5126,127.0590],t:'event',q:'COEX Seoul',u:'https://www.coex.co.kr/',d:'KIMES (mars) och Cosmobeauty Seoul (maj).'},
+ gic:{n:'Grand InterContinental Seoul Parnas',c:[37.5089,127.0606],t:'event',q:'Grand InterContinental Seoul Parnas',u:'https://www.amwc-korea.com/planyourtrip',d:'AMWC Korea 4–5 juni 2027 – kongresshotell.'},
+ westin:{n:'The Westin Seoul Parnas',c:[37.5097,127.0614],t:'hotel',q:'The Westin Seoul Parnas',u:'https://www.marriott.com/en-us/hotels/selwg-the-westin-seoul-parnas/overview/',d:'Lokal i en biljettversion för Rostro.'},
+ jw:{n:'JW Marriott Hotel Seoul',c:[37.5045,127.0050],t:'hotel',q:'JW Marriott Hotel Seoul',u:'https://www.marriott.com/en-us/hotels/seljw-jw-marriott-hotel-seoul/overview/',d:'Seocho vid Express Bus Terminal. Listat för VIVAVITA-masterclasses – verifiera.'},
+ chaum:{n:'Chaum, Cheongdam',c:[37.5236,127.0449],t:'clinic',q:'Chaum Cheongdam Seoul',u:'https://en.chaum.net/chaum/Internationalhealthcare.cha',d:'Anti-aging- och longevitycenter. Studiebesök på förfrågan.'},
+ smc:{n:'Samsung Medical Center',c:[37.4881,127.0857],t:'clinic',q:'Samsung Medical Center Seoul',u:'https://www.samsunghospital.com/en/patient-guide/contact.do',d:'Hälsoundersökning och uppföljning – verksamhetssamtal.'},
+ bio:{n:'Seoul Bio Hub',c:[37.5925,127.0466],t:'net',q:'Seoul Bio Hub',u:'https://english.visitseoul.net/entertainment/Seoul-Bio-Hub/ENP023538',d:'Nav för biomedicinska startups.'},
+ btl:{n:'Gangnam – klinikkvarter',c:[37.4979,127.0276],t:'clinic',q:'Gangnam Station',u:'https://www.btlaesthetic.co.kr/hospital/',d:'Utgå från BTL:s kliniklista för klinikbesök.'},
+ bong:{n:'Bongeunsa-templet',c:[37.5149,127.0573],t:'content',q:'Bongeunsa Temple',u:'https://commons.wikimedia.org/wiki/File:Bongeunsa_Seoul_9.jpg',d:'Lugn oas mitt emot COEX – perfekt b-roll.'},
+ tower:{n:'N Seoul Tower, Namsan',c:[37.5512,126.9882],t:'content',q:'N Seoul Tower',u:'https://english.visitseoul.net/',d:'Utsikt över Seoul – inledning till vloggen.'},
+ myeong:{n:'Myeongdong – K-beauty-gatan',c:[37.5636,126.9850],t:'content',q:'Myeongdong Seoul',u:'https://english.visitseoul.net/',d:'Hudvårdsbutiker tätt i tätt – produktspaning.'},
+ garosu:{n:'Garosu-gil, Sinsa',c:[37.5210,127.0230],t:'content',q:'Garosu-gil Seoul',u:'https://english.visitseoul.net/',d:'Mode, stil och kaféer – Sagas stylistavsnitt.'},
+ seongsu:{n:'Seongsu-dong',c:[37.5446,127.0557],t:'content',q:'Seongsu-dong Seoul',u:'https://english.visitseoul.net/',d:'Popup-butiker och trendiga varumärken.'},
+ swe:{n:'Sveriges ambassad / Business Sweden',c:[37.5660,126.9757],t:'net',q:'Embassy of Sweden Seoul',u:'https://www.swedenabroad.se/en/about-sweden-non-swedish-citizens/south-korea/business-and-trade-with-sweden/business-sweden/',d:'ask.korea@business-sweden.se'}
+};
+const COL={event:'#e2715f',clinic:'#1f6fd1',net:'#2f7d5b',hotel:'#b88a4a',content:'#7b4fb5'};
+
+/* ---------- events per window ---------- */
+const W=[
+ {key:'ICOIMA',tag:'Lägst prioritet',st:'bad',status:'Datum och värd obekräftade',goal:'Forskningsmetodik',places:['bio','smc','chaum'],img:WM('City_of_Seoul_View_From_N_Seoul_Tower.JPG'),imgCap:'Kvällsvy från N Seoul Tower · Penmerahpenbiru, CC BY 3.0',links:[['ICOIMA-listning','https://internationalconferencealerts.com/event-icoima-seoul-kr-202705-101877057'],['Helgkalender (Australiens ambassad)','https://southkorea.embassy.gov.au/seol/aboutus.html']]},
+ {key:'KIMES',tag:'Avtal och utrustning',st:'ok',status:'18–21 mars · COEX',goal:'Medicinteknik och service',places:['coex','btl','swe'],img:WM('Seoul_from_Namsan.jpg'),imgCap:'Seoul från Namsan · kallerna, CC BY-SA 4.0',links:[['KIMES på COEX','https://www.coex.co.kr/exhibitions/%EC%A0%9C42%ED%9A%8C-%EA%B5%AD%EC%A0%9C-%EC%9D%98%EB%A3%8C%EA%B8%B0%EA%B8%B0-%EB%B0%8F-%EB%B3%91%EC%9B%90%EC%84%A4%EB%B9%84-%EC%A0%84%EC%8B%9C%ED%9A%8C/'],['KIMES 2026 entrén (bild)','https://www.kingone-design.com/en/work/kimes2026'],['COEX-lokalen (bild)','https://www.icr2027.org/2027/pages/venue.vm']]},
+ {key:'VIVAVITA april',tag:'Bredast affärsnytta',st:'ok',status:'1–4 april · exakt lokal söks',goal:'Longevity och affärsmodell',places:['jw','chaum','btl','smc','bio'],img:WM('Bongeunsa_Seoul_9.jpg'),imgCap:'Bongeunsa i Gangnam · kallerna, CC BY-SA 4.0',links:[['Aprilprogrammet','https://www.vivavitaexpos.com/biohacking/seoul-april-2027/'],['VIVAVITA-kalendern','https://www.vivavitaexpos.com/calendar/'],['Masterclasses i april','https://alphaacademies.org/masterclasses/seoul-2027/index.html'],['JW Marriott (bild)','https://www.marriott.com/en-us/hotels/seljw-jw-marriott-hotel-seoul/overview/'],['Chaum (bild)','https://digilog.ai/chaum']]},
+ {key:'Rostro',tag:'Villkorat alternativ',st:'warn',status:'22–27 april eller 3–8 juni',goal:'Regenerativ estetik',places:['westin','btl','chaum','smc'],img:WM('Seoul_from_Namsan.jpg'),imgCap:'Seoul från Namsan · kallerna, CC BY-SA 4.0',links:[['Biljettlistning Rostro','https://www.tickettailor.com/events/jdyuversity/2242134'],['Westin Seoul Parnas (bild)','https://www.marriott.com/en-us/hotels/selwg-the-westin-seoul-parnas/overview/'],['Gangnam i skymningen (bild, IHG)','https://www.ihg.com/intercontinental/hotels/jp/ja/seoul/seoha/hoteldetail']]},
+ {key:'Cosmobeauty',tag:'Sortiment och kundresa',st:'ok',status:'19–21 maj · COEX Hall A',goal:'Hudvård och eftervård',places:['coex','btl','myeong','seongsu'],img:WM('Bongeunsa_Seoul_9.jpg'),imgCap:'Bongeunsa mitt emot COEX · kallerna, CC BY-SA 4.0',links:[['Cosmobeauty på COEX','https://www.coex.co.kr/exhibitions/2027-%EC%BD%94%EC%8A%A4%EB%AA%A8%EB%B7%B0%ED%8B%B0%EC%84%9C%EC%9A%B8-%ED%97%AC%EC%8A%A4%EB%B7%B0%ED%8B%B0%EC%9C%84%ED%81%AC%EC%84%9C%EC%9A%B8%EA%B5%AD%EC%A0%9C%ED%99%94%EC%9E%A5%ED%92%88%C2%B7/'],['Produktvisning 2026 (Korea.net)','https://www.korea.net/NewsFocus/Korea_in_photos/view?articleId=293086'],['Mässgolvet 2026 (Premium Beauty News)','https://www.premiumbeautynews.com/en/k-beauty-top-10-innovative%2C27719']]},
+ {key:'AMWC Korea',tag:'Högst klinisk prioritet',st:'ok',status:'4–5 juni · Grand InterContinental Parnas',goal:'Estetik och BTL',places:['gic','coex','btl','chaum'],img:WM('Seoul_from_Namsan.jpg'),imgCap:'Seoul från Namsan · kallerna, CC BY-SA 4.0',links:[['AMWC Korea','https://www.amwc-korea.com/'],['Planera resan','https://www.amwc-korea.com/planyourtrip'],['Registrering','https://www.amwc-korea.com/register'],['Vanliga frågor','https://www.amwc-korea.com/faq'],['EIMEC SIMEK-program','https://www.eimec.com/en/curso/simek-2027-from-anatomy-to-cellular-regeneration/'],['Grand InterContinental (bild)','https://micebookhub.com/suppliers/grand-intercontinental-seoul-parnas/']]},
+ {key:'VIVAVITA sep',tag:'Affärs- och driftalternativ',st:'ok',status:'23–26 sep · exakt lokal söks',goal:'Ledarskap, kongress och expo',places:['jw','chaum','btl','bong'],img:WM('Bongeunsa_Seoul_9.jpg'),imgCap:'Bongeunsa i Gangnam · kallerna, CC BY-SA 4.0',links:[['Septemberprogrammet','https://www.vivavitaexpos.com/biohacking/seoul-september-2027/'],['Masterclasses i september','https://alphaacademies.org/masterclasses/seoul-2027-sep/index.html'],['Eventzilla-listning','https://www.eventzilla.net/e/vivavita-masterclasses-in-seoul-leadership-ai-business-amp-marketing-2138698616']]},
+ {key:'2028',tag:'Kräver egna värdar',st:'warn',status:'Exempeldatum · evenemang ej verifierat',goal:'Flyttbar plan',places:['bio','btl','smc','chaum','swe'],img:WM('City_of_Seoul_View_From_N_Seoul_Tower.JPG'),imgCap:'Kvällsvy från N Seoul Tower · Penmerahpenbiru, CC BY 3.0',links:[['COEX evenemang','https://www.coex.co.kr/'],['Business Sweden','https://www.swedenabroad.se/en/about-sweden-non-swedish-citizens/south-korea/business-and-trade-with-sweden/business-sweden/'],['Seoul Bio Hub','https://english.visitseoul.net/entertainment/Seoul-Bio-Hub/ENP023538']]}
+];
+
+/* ---------- comparison table ---------- */
+(function(){let h='<tr><th>Resefönster</th><th>Ankare och mål</th><th>Status</th><th>Prioritet</th><th></th></tr>';
+ PLAN.forEach((p,i)=>{const w=W[i];h+=`<tr class="${i===5?'best':''}"><td><strong>${esc(p.span.trim())}</strong></td><td>${esc(w.key)} · ${esc(w.goal)}</td><td>${esc(w.status)}</td><td><span class="pill ${w.st}">${esc(w.tag)}</span></td><td><a href="#program" data-win="${i}">Dag för dag →</a></td></tr>`});
+ const t=document.getElementById('wtable');t.innerHTML=h;
+ t.querySelectorAll('[data-win]').forEach(a=>a.addEventListener('click',()=>showWin(+a.dataset.win)));})();
+
+/* ---------- program tabs ---------- */
+const winTabs=document.getElementById('winTabs'),winBody=document.getElementById('winBody');
+PLAN.forEach((p,i)=>{const b=document.createElement('button');b.textContent=W[i].key+' · '+p.span.trim().replace(/ 20\d\d$/,'').toLowerCase();b.onclick=()=>showWin(i);winTabs.appendChild(b)});
+function linkSrc(s){return esc(s).replace(/\[(\d+)(?:[–-](\d+))?(?:,\s*(\d+)(?:[–-](\d+))?)*\]/g,m=>`<a href="#kallor">${m}</a>`)}
+function showWin(i){
+ [...winTabs.children].forEach((b,j)=>b.classList.toggle('on',i===j));
+ const p=PLAN[i],w=W[i];
+ let h=`<div class="card"><div class="evhead"><div><div class="eyebrow">${esc(p.span.trim())}</div><h3>${esc(p.title)}</h3><p><em>${esc(p.sub)}</em></p><p>${linkSrc(p.intro)}</p>
+ <p><span class="pill ${w.st}">${esc(w.tag)}</span><span class="pill">${esc(w.status)}</span></p>
+ <div class="links">${w.links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join('')}</div>
+ <p class="links" style="margin-top:8px">${w.places.map(k=>`<a href="${gmap(P[k].q)}" target="_blank" rel="noopener">📍 ${esc(P[k].n)}</a>`).join('')}</p></div>
+ <figure style="margin:0"><img class="evimg" loading="lazy" src="${w.img}" alt="${esc(w.imgCap)}"><figcaption class="note">${esc(w.imgCap)}</figcaption></figure></div>`;
+ p.weeks.forEach((wk,k)=>{h+=`<div class="week"><div class="eyebrow">Vecka ${k+1} av 3 · ${esc(wk.range.replace(/^Veckan omfattar /,'').replace(/\. Aktiviteter.*/,''))}</div><h4>${esc(wk.heading)}</h4><p class="note">${esc(wk.question)}</p>
+  <div class="tablewrap"><table class="daytbl"><tr><th>Dag</th><th>Förmiddag</th><th>Eftermiddag</th><th>Dagens utfall</th></tr>`;
+  wk.days.forEach(d=>{const fl=/Arlanda|Incheon|hemflyg|Landning|hemresa/i.test(d.am+d.pm),rest=/Återhämtning|Privat tid|fri tid/i.test(d.am);
+   h+=`<tr class="${fl?'flight':rest?'rest':''}"><td>Dag ${String(d.n).padStart(2,'0')}<br><span class="note">${esc(d.date)}</span></td><td>${esc(d.am)}</td><td>${esc(d.pm)}</td><td>${esc(d.out)}</td></tr>`});
+  h+=`</table></div><p class="callout" style="margin-top:10px"><strong>Veckans avstämning:</strong> ${esc(wk.check)}</p></div>`});
+ h+='</div>';winBody.innerHTML=h;
+ if(window._mapFilter)window._mapFilter(i);
+}
+
+/* ---------- map ---------- */
+(function(){
+ if(!window.L)return;
+ const map=L.map('map',{scrollWheelZoom:false}).setView([37.53,127.0],11);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
+ const mk={};
+ Object.entries(P).forEach(([k,p])=>{
+  mk[k]=L.circleMarker(p.c,{radius:9,color:'#fff',weight:2,fillColor:COL[p.t],fillOpacity:.95}).addTo(map)
+   .bindPopup(`<strong>${esc(p.n)}</strong><br>${esc(p.d)}<br><a href="${p.u}" target="_blank" rel="noopener">Webbplats</a> · <a href="${gmap(p.q)}" target="_blank" rel="noopener">Google Maps</a> · <a href="${nmap(p.q)}" target="_blank" rel="noopener">Naver</a>`);
+ });
+ // AREX approx route
+ L.polyline([[37.4602,126.4407],[37.4920,126.4930],[37.5280,126.6200],[37.5610,126.6750],[37.5640,126.7930],[37.5660,126.9010],[37.5547,126.9707]],{color:'#1f6fd1',weight:4,opacity:.8,dashArray:'8 6'}).addTo(map).bindTooltip('AREX Express · Incheon → Seoul Station (~45 min)');
+ // Metro line 2-ish route Seoul Stn -> City Hall -> ... -> Gangnam -> Samseong (schematic)
+ L.polyline([[37.5547,126.9707],[37.5657,126.9769],[37.5610,127.0360],[37.5400,127.0700],[37.5110,127.0860],[37.5088,127.0631],[37.5045,127.0490],[37.4979,127.0276]],{color:'#2f9e44',weight:4,opacity:.8}).addTo(map).bindTooltip('Tunnelbana (schematisk) → Samseong / Gangnam');
+ const btns=document.getElementById('mapFilter');
+ const all=document.createElement('button');all.textContent='Alla platser';btns.appendChild(all);
+ const filter=i=>{[...btns.children].forEach((b,j)=>b.classList.toggle('on',j===(i==null?0:i+1)));
+  const keep=i==null?null:new Set(W[i].places.concat(['icn','sst']));
+  Object.entries(mk).forEach(([k,m])=>{const on=!keep||keep.has(k);m.setStyle({fillOpacity:on?.95:.15,opacity:on?1:.2});});
+  if(keep){map.fitBounds(L.latLngBounds([...keep].filter(k=>k!=='icn').map(k=>P[k].c)).pad(.25))}else map.setView([37.53,127.0],11)};
+ all.onclick=()=>filter(null);
+ W.forEach((w,i)=>{const b=document.createElement('button');b.textContent=w.key;b.onclick=()=>filter(i);btns.appendChild(b)});
+ window._mapFilter=filter;filter(null);
+})();
+showWin(5);
+
+/* ---------- gallery ---------- */
+(function(){const G=[
+ ['Seoul_from_Namsan.jpg','Seoul från Namsan','kallerna · CC BY-SA 4.0','tower'],
+ ['City_of_Seoul_View_From_N_Seoul_Tower.JPG','Kvällsvy från N Seoul Tower','Penmerahpenbiru · CC BY 3.0','tower'],
+ ['Bongeunsa_Seoul_9.jpg','Bongeunsa mitt emot COEX','kallerna · CC BY-SA 4.0','bong']];
+ const extra=[['coex','COEX – KIMES & Cosmobeauty'],['gic','Grand InterContinental Parnas – AMWC'],['chaum','Chaum, Cheongdam'],['smc','Samsung Medical Center'],['myeong','Myeongdong – K-beauty'],['garosu','Garosu-gil – stil & mode']];
+ let h=G.map(g=>`<figure class="card" style="padding:12px"><img loading="lazy" src="${WM(g[0])}" alt="${esc(g[1])}"><figcaption><strong>${esc(g[1])}</strong> · <a href="https://commons.wikimedia.org/wiki/File:${g[0]}" target="_blank" rel="noopener">${esc(g[2])}</a> · <a href="${gmap(P[g[3]].q)}" target="_blank" rel="noopener">Karta</a></figcaption></figure>`).join('');
+ h+=extra.map(([k,t])=>`<div class="card"><div class="eyebrow">${esc({event:'Kongress & mässa',clinic:'Klinik',content:'Content & stil',hotel:'Hotell',net:'Nätverk'}[P[k].t])}</div><h3>${esc(t)}</h3><p>${esc(P[k].d)}</p><p class="links"><a href="${P[k].u}" target="_blank" rel="noopener">Webbplats ↗</a><a href="https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(P[k].q)}&title=Special:MediaSearch&type=image" target="_blank" rel="noopener">Bilder ↗</a><a href="${gmap(P[k].q)}" target="_blank" rel="noopener">Karta ↗</a></p></div>`).join('');
+ document.getElementById('gallery').innerHTML=h;})();
+
+/* ---------- cost calculator ---------- */
+const SC={low:{flight:8000,hotel:1000,food:263,trans:2000,pass:3000,interp:4000,ins:1000},
+ mid:{flight:11000,hotel:1400,food:355,trans:3500,pass:9500,interp:9000,ins:2000},
+ high:{flight:14000,hotel:1790,food:447,trans:5000,pass:16000,interp:14000,ins:3000}};
+const $=id=>document.getElementById(id);const v=id=>+$(id).value||0;
+function loadScen(){const s=SC[$('c_scen').value];$('c_flight').value=s.flight;$('c_hotel').value=s.hotel;$('c_food').value=s.food;$('c_trans').value=s.trans;$('c_pass').value=s.pass;$('c_interp').value=s.interp;$('c_ins').value=s.ins;calc()}
+let TOTAL=0;
+function calc(){
+ const days=v('c_nights')+2,pax=v('c_pax');
+ const items=[['Flyg',v('c_flight')*pax],['Hotell',v('c_hotel')*v('c_nights')*v('c_rooms')],['Mat',v('c_food')*pax*days],['Transport',v('c_trans')],['Pass',v('c_pass')],['Tolk',v('c_interp')],['Försäkring',v('c_ins')],['Content-utrustning',v('c_gear')]];
+ const sub=items.reduce((a,b)=>a+b[1],0),res=sub*v('c_res')/100;items.push(['Reserv',res]);
+ const trip=sub+res,lost=v('c_days')*v('c_tb');items.push(['Intäktsbortfall',lost]);
+ TOTAL=trip+lost;$('o_trip').textContent=fmt(trip);$('o_total').textContent=fmt(TOTAL);
+ const mx=Math.max(...items.map(i=>i[1]),1);
+ $('o_bars').innerHTML=items.map(i=>`<div style="display:grid;grid-template-columns:130px 1fr 90px;gap:8px;align-items:center;font-size:.85rem;margin:5px 0"><span>${i[0]}</span><div class="bar"><i style="width:${i[1]/mx*100}%"></i></div><span style="text-align:right">${fmt(i[1])}</span></div>`).join('');
+ roi();
+}
+document.querySelectorAll('#kalkyl input').forEach(e=>e.addEventListener('input',calc));$('c_scen').addEventListener('change',loadScen);
+
+/* ---------- ROI ---------- */
+function roi(){
+ const inv=TOTAL,delay=v('r_delay');let cum=-inv,pts=[[0,cum]],pay=null,y1=0,cust=0;
+ for(let m=1;m<=24;m++){let g=0;
+  if(m>delay){cust+=v('r_newc');
+   g+=v('r_newc')*v('r_price')*v('r_mg')/100;
+   g+=v('r_pkg')*v('r_pkgp')*v('r_mg')/100;
+   g+=v('r_retail')*v('r_rmg')/100;
+   g+=(cust*v('r_ret')/100)*v('r_maint')/12*v('r_mg')/100;
+   if(m>=6)g+=v('r_media');}
+  g+=v('r_save')/12;
+  cum+=g;if(m<=12)y1+=g;pts.push([m,cum]);if(pay===null&&cum>=0)pay=m;}
+ $('k_inv').textContent=fmt(inv);$('k_gain').textContent=fmt(y1);
+ $('k_roi').textContent=inv?Math.round((y1-inv)/inv*100)+' %':'–';
+ $('k_pay').textContent=pay?pay+' mån':'> 24 mån';
+ const svg=$('roiChart'),W_=600,H=260,pad=30,ys=pts.map(p=>p[1]),mn=Math.min(...ys,0),mx=Math.max(...ys,0),
+  X=m=>pad+m/24*(W_-pad-10),Y=y=>10+(mx-y)/((mx-mn)||1)*(H-40);
+ const d=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ');
+ let g=`<line x1="${pad}" x2="${W_-10}" y1="${Y(0)}" y2="${Y(0)}" stroke="currentColor" stroke-opacity=".3"/>`;
+ for(let m=0;m<=24;m+=6)g+=`<text x="${X(m)}" y="${H-6}" font-size="11" fill="currentColor" opacity=".6" text-anchor="middle">${m} mån</text>`;
+ g+=`<path d="${d} L ${X(24)} ${Y(0)} L ${X(0)} ${Y(0)} Z" fill="var(--coral)" opacity=".12"/><path d="${d}" fill="none" stroke="var(--coral)" stroke-width="3"/>`;
+ if(pay)g+=`<circle cx="${X(pay)}" cy="${Y(pts[pay][1])}" r="6" fill="var(--ok)"/><text x="${X(pay)+8}" y="${Y(pts[pay][1])-8}" font-size="12" fill="var(--ok)">Återbetald</text>`;
+ svg.style.color='var(--ink)';svg.innerHTML=g;
+ // funnel
+ const views=v('r_newc')*12*1000;const F=[['Visningar (12 mån)',views],['Profilbesök',views*.06],['Länkklick till bokning',views*.006],['Konsultationer',v('r_newc')*12*2],['Nya kurkunder',v('r_newc')*12]];
+ $('funnel').innerHTML=F.map((f,i)=>`<div style="margin:6px auto;width:${100-i*15}%;background:color-mix(in srgb,var(--coral) ${70-i*10}%,transparent);color:var(--ink);border-radius:10px;padding:8px 14px;display:flex;justify-content:space-between;font-size:.9rem"><span>${f[0]}</span><strong>${Math.round(f[1]).toLocaleString('sv-SE')}</strong></div>`).join('');
+}
+document.querySelectorAll('#roi input').forEach(e=>e.addEventListener('input',roi));
+loadScen();
+
+/* ---------- sources ---------- */
+(function(){const S=[
+ ['International Conference Alerts – ICOIMA (listat 13–14 maj 2027, obekräftat)','https://internationalconferencealerts.com/event-icoima-seoul-kr-202705-101877057'],
+ ['COEX – KIMES 18–21 mars; Australiens ambassad – helgkalender','https://www.coex.co.kr/exhibitions/%EC%A0%9C42%ED%9A%8C-%EA%B5%AD%EC%A0%9C-%EC%9D%98%EB%A3%8C%EA%B8%B0%EA%B8%B0-%EB%B0%8F-%EB%B3%91%EC%9B%90%EC%84%A4%EB%B9%84-%EC%A0%84%EC%8B%9C%ED%9A%8C/','https://southkorea.embassy.gov.au/seol/aboutus.html'],
+ ['VIVAVITA i april – program och kalender','https://www.vivavitaexpos.com/biohacking/seoul-april-2027/','https://www.vivavitaexpos.com/calendar/'],
+ ['Marriott – JW Marriott Hotel Seoul','https://www.marriott.com/en-us/hotels/seljw-jw-marriott-hotel-seoul/overview/'],
+ ['Alpha Academies – masterclasses april','https://alphaacademies.org/masterclasses/seoul-2027/index.html'],
+ ['COEX – Cosmobeauty Seoul 19–21 maj, Hall A','https://www.coex.co.kr/exhibitions/2027-%EC%BD%94%EC%8A%A4%EB%AA%A8%EB%B7%B0%ED%8B%B0%EC%84%9C%EC%9A%B8-%ED%97%AC%EC%8A%A4%EB%B7%B0%ED%8B%B0%EC%9C%84%ED%81%AC%EC%84%9C%EC%9A%B8%EA%B5%AD%EC%A0%9C%ED%99%94%EC%9E%A5%ED%92%88%C2%B7/'],
+ ['AMWC Korea – kongressida och planera resan','https://www.amwc-korea.com/','https://www.amwc-korea.com/planyourtrip'],
+ ['AMWC Korea – registrering och vanliga frågor','https://www.amwc-korea.com/register','https://www.amwc-korea.com/faq'],
+ ['EIMEC – SIMEK 3–8 juni','https://www.eimec.com/en/curso/simek-2027-from-anatomy-to-cellular-regeneration/'],
+ ['Ticket Tailor – JD Yuversitys Rostro','https://www.tickettailor.com/events/jdyuversity/2242134'],
+ ['VIVAVITA i september','https://www.vivavitaexpos.com/biohacking/seoul-september-2027/'],
+ ['Alpha Academies – masterclasses september','https://alphaacademies.org/masterclasses/seoul-2027-sep/index.html'],
+ ['Eventzilla – masterclasslistning','https://www.eventzilla.net/e/vivavita-masterclasses-in-seoul-leadership-ai-business-amp-marketing-2138698616'],
+ ['BTL Aesthetics Korea – produkter och kliniklista','https://www.btlaesthetic.co.kr/','https://www.btlaesthetic.co.kr/hospital/'],
+ ['Chaum International Healthcare; Gangnam Medical Tour','https://en.chaum.net/chaum/Internationalhealthcare.cha','https://medicaltour.gangnam.go.kr/2021/content/clinicDetail.do?medical_seq=219'],
+ ['Samsung Medical Center – internationell kontakt','https://www.samsunghospital.com/en/patient-guide/contact.do'],
+ ['Visit Seoul – Seoul Bio Hub','https://english.visitseoul.net/entertainment/Seoul-Bio-Hub/ENP023538'],
+ ['Sweden Abroad om Business Sweden; COEX evenemang','https://www.swedenabroad.se/en/about-sweden-non-swedish-citizens/south-korea/business-and-trade-with-sweden/business-sweden/','https://www.coex.co.kr/'],
+ ['Finnair – Stockholm–Seoul','https://www.finnair.com/se-sv/flights/city-to-city/sto/sel/flyg-Stockholm-till-Seoul'],
+ ['Visit Seoul – från flygplatsen','https://english.visitseoul.net/airport-to-seoul'],
+ ['Sweden Abroad – inresa till Sydkorea','https://www.swedenabroad.se/sv/om-utlandet-f%C3%B6r-svenska-medborgare/sydkorea/reseinformation/inresa-till-sydkorea/'],
+ ['Koreas officiella e-Arrival Card','https://www.e-arrivalcard.go.kr/'],
+ ['Läkemedelsverket – estetiska produkter; registrering av aktörer','https://www.lakemedelsverket.se/sv/medicinteknik/vilka-regler-galler-mig/estetiska-produkter/','https://www.lakemedelsverket.se/sv/medicinteknik/tillverka/registrering-av-aktorer-och-produkter/'],
+ ['IVO – estetiska behandlingar','https://www.ivo.se/estetiskabehandlingar'],
+ ['Skatteverket – konferens och studieresa','https://www.skatteverket.se/privat/skatter/arbeteochinkomst/formaner/resor/konferensochstudieresa.4.6efe6285127ab4f1d25800013685.html']];
+ document.getElementById('srcList').innerHTML=S.map(s=>`<li>${esc(s[0])} — ${s.slice(1).map((u,i)=>`<a href="${u}" target="_blank" rel="noopener">länk${s.length>2?' '+(i+1):''}</a>`).join(' · ')}</li>`).join('');})();
+
+/* ---------- globe flight ---------- */
+(function(){
+ const cv=document.getElementById('globe'),ctx=cv.getContext('2d');
+ let Wc,Hc,dpr;function size(){dpr=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();Wc=r.width;Hc=r.height;cv.width=Wc*dpr;cv.height=Hc*dpr}
+ size();addEventListener('resize',size);
+ const img=new Image();img.src='assets/anna-saga.webp';
+ // [lon,lat]
+ const ARN=[17.92,59.65],HEL=[24.96,60.32],ICN=[126.44,37.46];
+ const leg2=[HEL,[33,44],[47,41],[63,42],[80,43],[100,42],[116,40],ICN];
+ const legs=[[ARN,HEL]];for(let i=0;i<leg2.length-1;i++)legs.push([leg2[i],leg2[i+1]]);
+ const dist=legs.map(l=>d3.geoDistance(l[0],l[1])),tot=dist.reduce((a,b)=>a+b,0);
+ const TOTAL_H=1.2+0.9+13.2; // flyg ARN-HEL, byte, HEL-ICN (ungefär)
+ const pathPts=[];legs.forEach((l,i)=>{const it=d3.geoInterpolate(l[0],l[1]);for(let t=0;t<=1;t+=0.02)pathPts.push(it(t))});
+ function posAt(f){ // f 0..1 of flight distance with layover pause
+  let target=f*tot,acc=0;for(let i=0;i<legs.length;i++){if(target<=acc+dist[i]){return d3.geoInterpolate(legs[i][0],legs[i][1])((target-acc)/dist[i])}acc+=dist[i]}return ICN}
+ let land=null;
+ fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json').then(r=>r.json()).then(t=>{land=topojson.feature(t,t.objects.land)}).catch(()=>{});
+ const proj=d3.geoOrthographic().clipAngle(90),path=d3.geoPath(proj,ctx),grat=d3.geoGraticule10();
+ const DUR=30000;let t0=performance.now(),elapsed=0,playing=true,speed=1,last=performance.now();
+ const stat=document.getElementById('flightStat');
+ // timeline: 0-.06 at ARN, .06-.12 ARN->HEL, .12-.18 HEL stop, .18-.92 HEL->ICN, .92-1 ICN
+ const split=dist[0]/tot;
+ function phase(u){
+  if(u<.06)return{f:0,lab:'Arlanda (ARN) – ombordstigning'};
+  if(u<.14)return{f:(u-.06)/.08*split,lab:'ARN → Helsingfors'};
+  if(u<.20)return{f:split,lab:'Byte i Helsingfors (HEL)'};
+  if(u<.94)return{f:split+(u-.20)/.74*(1-split),lab:'HEL → Seoul Incheon (ICN)'};
+  return{f:1,lab:'Välkomna till Seoul! 🇰🇷'};}
+ function hoursAt(u){if(u<.06)return 0;if(u<.14)return (u-.06)/.08*1.2;if(u<.20)return 1.2+(u-.14)/.06*0.9;if(u<.94)return 2.1+(u-.20)/.74*13.2;return TOTAL_H}
+ function draw(now){
+  const dt=now-last;last=now;if(playing)elapsed+=dt*speed;
+  if(elapsed>DUR+2500){elapsed=0;if(rec&&rec.state==='recording')rec.stop()}
+  const u=Math.min(1,elapsed/DUR),ph=phase(u),pos=posAt(ph.f);
+  const R=Math.min(Wc,Hc)*0.46;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,Wc,Hc);
+  // stars
+  ctx.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<70;i++){const x=(i*137.5%1)*0+((i*9301+49297)%233280)/233280*Wc,y=((i*4967+12345)%233280)/233280*Hc;ctx.fillRect(x,y,1,1)}
+  proj.scale(R).translate([Wc/2,Hc/2+R*0.05]).rotate([-pos[0]+8,-pos[1]+12]);
+  // ocean
+  const gr=ctx.createRadialGradient(Wc/2-R*.3,Hc/2-R*.3,R*.1,Wc/2,Hc/2,R*1.05);gr.addColorStop(0,'#2d5a9b');gr.addColorStop(1,'#0e2246');
+  ctx.beginPath();path({type:'Sphere'});ctx.fillStyle=gr;ctx.fill();
+  ctx.beginPath();path(grat);ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=1;ctx.stroke();
+  if(land){ctx.beginPath();path(land);ctx.fillStyle='#e9d8c6';ctx.fill();ctx.strokeStyle='rgba(120,90,60,.4)';ctx.stroke()}
+  // route
+  ctx.beginPath();path({type:'LineString',coordinates:pathPts});ctx.setLineDash([6,6]);ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);
+  // flown part
+  const flown=[];for(const p of pathPts){flown.push(p);if(d3.geoDistance(p,pos)<0.03&&flown.length>3&&false)break}
+  const done=[];let accd=0,goal=ph.f*tot;done.push(pathPts[0]);for(let i=1;i<pathPts.length;i++){accd+=d3.geoDistance(pathPts[i-1],pathPts[i]);if(accd>goal)break;done.push(pathPts[i])}done.push(pos);
+  ctx.beginPath();path({type:'LineString',coordinates:done});ctx.strokeStyle='#ff8a73';ctx.lineWidth=3.5;ctx.stroke();
+  // cities
+  [[ARN,'Stockholm Arlanda'],[HEL,'Helsingfors'],[ICN,'Seoul Incheon']].forEach(([c,n])=>{const p=proj(c);if(!p||d3.geoDistance(c,proj.invert([Wc/2,Hc/2+R*.05]))>1.5)return;
+   ctx.beginPath();ctx.arc(p[0],p[1],5,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.font='600 13px Inter,sans-serif';ctx.fillStyle='#fff';ctx.fillText(n,p[0]+8,p[1]+(n==='Helsingfors'?20:-8))});
+  // plane
+  const p=proj(pos);if(p){
+   const ahead=posAt(Math.min(1,ph.f+0.01)),pa=proj(ahead)||[p[0]+1,p[1]];let ang=Math.atan2(pa[1]-p[1],pa[0]-p[0]);if(ph.f>=1)ang=0;
+   const s=Math.max(.75,R/260);
+   // portraits bubble
+   const bx=p[0],by=p[1]-62*s,rr=24*s;
+   ctx.save();ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(p[0],p[1]-10*s);ctx.lineTo(bx,by+rr);ctx.stroke();ctx.restore();
+   [[bx-rr*1.05,by,.30,.43],[bx+rr*1.05,by,.715,.47]].forEach(([cx,cy,fx,fy])=>{
+    ctx.save();ctx.beginPath();ctx.arc(cx,cy,rr,0,7);ctx.closePath();ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=10;ctx.fill();ctx.shadowBlur=0;ctx.clip();
+    if(img.complete&&img.naturalWidth){const iw=img.naturalWidth,ih=img.naturalHeight,cs=iw*0.42;ctx.drawImage(img,fx*iw-cs/2,fy*ih-cs/2,cs,cs,cx-rr,cy-rr,rr*2,rr*2)}
+    ctx.restore();ctx.beginPath();ctx.arc(cx,cy,rr,0,7);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke()});
+   ctx.font=`600 ${11*s}px Inter,sans-serif`;ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('Anna',bx-rr*1.05,by+rr+14*s);ctx.fillText('Saga',bx+rr*1.05,by+rr+14*s);ctx.textAlign='left';
+   // airplane
+   ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(ang);ctx.scale(s,s);ctx.fillStyle='#fff';ctx.strokeStyle='#c4513f';ctx.lineWidth=1.2;
+   ctx.beginPath();ctx.moveTo(18,0);ctx.quadraticCurveTo(14,-3,4,-2.5);ctx.lineTo(-2,-14);ctx.lineTo(-6,-14);ctx.lineTo(-2,-2.5);ctx.lineTo(-11,-2);ctx.lineTo(-15,-7);ctx.lineTo(-17,-7);ctx.lineTo(-15,0);ctx.lineTo(-17,7);ctx.lineTo(-15,7);ctx.lineTo(-11,2);ctx.lineTo(-2,2.5);ctx.lineTo(-6,14);ctx.lineTo(-2,14);ctx.lineTo(4,2.5);ctx.quadraticCurveTo(14,3,18,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+  }
+  // caption
+  const h=hoursAt(u),hh=Math.floor(h),mm=Math.round((h-hh)*60);
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,Hc-44,Wc,44);ctx.fillStyle='#fff';ctx.font='600 15px Inter,sans-serif';
+  ctx.fillText(ph.lab,16,Hc-17);ctx.textAlign='right';ctx.fillText(`Restid ${hh} h ${String(mm).padStart(2,'0')} min`,Wc-16,Hc-17);ctx.textAlign='left';
+  ctx.font='italic 600 20px "Cormorant Garamond",serif';ctx.fillText('Anna & Saga · Stockholm → Seoul',16,30);
+  stat.textContent=`${ph.lab} · ${hh} h ${String(mm).padStart(2,'0')} min`;
+  requestAnimationFrame(draw);
+ }
+ requestAnimationFrame(draw);
+ const pb=document.getElementById('playBtn');pb.onclick=()=>{playing=!playing;pb.textContent=playing?'⏸ Pausa':'▶ Spela'};
+ document.getElementById('restartBtn').onclick=()=>{elapsed=0;playing=true;pb.textContent='⏸ Pausa'};
+ document.getElementById('speed').oninput=e=>speed=+e.target.value;
+ let rec=null;const rb=document.getElementById('recBtn');
+ rb.onclick=()=>{
+  if(!cv.captureStream||!window.MediaRecorder){alert('Din webbläsare stöder inte videoinspelning. Prova Chrome eller Edge.');return}
+  if(rec&&rec.state==='recording')return;
+  let stream;try{stream=cv.captureStream(30)}catch(e){alert('Inspelning kräver att sidan öppnas via webben (GitHub Pages).');return}
+  const chunks=[];const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';
+  rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6e6});rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.download='anna-saga-arlanda-seoul.webm';a.click();rb.textContent='⏺ Spara som video (.webm)'};
+  elapsed=0;playing=true;speed=1;document.getElementById('speed').value=1;pb.textContent='⏸ Pausa';rec.start();rb.textContent='● Spelar in…';
+ };
+})();
+</script>
+</body>
+</html>
