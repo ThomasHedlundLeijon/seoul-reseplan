@@ -15,7 +15,7 @@ const SCENES=[
  {f:'Banpo Bridge Moonlight Rainbow Fountain at night - 2023-08-14.jpg',k:'Kväll',t:'Regnbågsfontänen vid Hanfloden',s:'Ljusshow över Banpo-bron',c:'Wvdp · CC0',z:[1.1,1.0],p:[[.55,.5],[.45,.5]]},
  {f:'N Seoul Tower view 2.jpg',k:'Hemresa',t:'Hem med nya idéer',s:'Nya behandlingar, partners – och en publik som vill följa med',c:'kallerna · CC BY-SA 4.0',z:[1.0,1.1],p:[[.5,.5],[.5,.45]]}
 ];
-const INTRO=3.2,SCN=4.3,OUTRO=5,FADE=.9;
+const INTRO=3,SCN=3.9,OUTRO=4.6,FADE=.8; // totalt ca 58 s (under 60 s för Instagram-flödet)
 const TOTAL=INTRO+SCENES.length*SCN+OUTRO;
 window.FILM_SCENES=SCENES;
 
@@ -23,7 +23,8 @@ const cv=document.getElementById('filmCanvas'),ctx=cv.getContext('2d');
 let W=1280,H=720,V=false,F=1,MODE=0,LY={base:55,cred:16,fy:70,dots:40,g0:.45,g1:1,suffix:''};
 const FORMATS=[{W:1280,H:720,F:1,ar:'16/9',mw:'',LY:{base:55,cred:16,fy:70,dots:40,g0:.45,g1:1,suffix:''}},
  {W:1080,H:1920,F:1.7,ar:'9/16',mw:'420px',LY:{base:520,cred:300,fy:250,dots:170,g0:.35,g1:.8,suffix:'-reels'}},
- {W:1080,H:1350,F:1.5,ar:'4/5',mw:'560px',LY:{base:120,cred:36,fy:120,dots:56,g0:.4,g1:1,suffix:'-4x5'}}];
+ {W:1080,H:1350,F:1.5,ar:'4/5',mw:'560px',LY:{base:120,cred:36,fy:120,dots:56,g0:.4,g1:1,suffix:'-4x5'}},
+ {W:1080,H:1080,F:1.4,ar:'1/1',mw:'600px',LY:{base:100,cred:30,fy:100,dots:46,g0:.35,g1:1,suffix:'-1x1'}}];
 function setFormat(m){m=+m||0;MODE=m;const f=FORMATS[m];V=m>0;W=f.W;H=f.H;F=f.F;LY=f.LY;cv.width=W;cv.height=H;
  const bx=document.getElementById('filmBox');bx.style.aspectRatio=f.ar;bx.style.maxWidth=f.mw;bx.style.margin=V?'0 auto':'';
  if(!playing&&ready>=SCENES.length)render(0)}
@@ -109,7 +110,7 @@ function startMusic(){
  master.gain.setValueAtTime(0,now);master.gain.linearRampToValueAtTime(.22,now+2);master.gain.setValueAtTime(.22,now+TOTAL-3);master.gain.linearRampToValueAtTime(0,now+TOTAL);
  const mtof=m=>440*Math.pow(2,(m-69)/12);
  const prog=[[53,57,60,64],[57,60,64,67],[50,53,57,60,64],[48,52,55,59],[46,50,53,57],[48,52,55,60]]; // Fmaj7 Am7 Dm9 Cmaj7 Bbmaj7 C
- const bar=4.3;
+ const bar=SCN;
  for(let b=0;b*bar<TOTAL;b++){
   const ch=prog[b%prog.length],t0=now+b*bar;
   ch.forEach(n=>{[ -6,6].forEach(det=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=mtof(n);o.detune.value=det;
