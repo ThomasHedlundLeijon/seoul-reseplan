@@ -20,9 +20,12 @@ const TOTAL=INTRO+SCENES.length*SCN+OUTRO;
 window.FILM_SCENES=SCENES;
 
 const cv=document.getElementById('filmCanvas'),ctx=cv.getContext('2d');
-let W=1280,H=720,V=false,F=1;
-function setFormat(vert){V=!!vert;W=V?1080:1280;H=V?1920:720;F=V?1.7:1;cv.width=W;cv.height=H;
- document.getElementById('filmBox').style.aspectRatio=V?'9/16':'16/9';document.getElementById('filmBox').style.maxWidth=V?'420px':'';document.getElementById('filmBox').style.margin=V?'0 auto':'';
+let W=1280,H=720,V=false,F=1,MODE=0,LY={base:55,cred:16,fy:70,dots:40,g0:.45,g1:1,suffix:''};
+const FORMATS=[{W:1280,H:720,F:1,ar:'16/9',mw:'',LY:{base:55,cred:16,fy:70,dots:40,g0:.45,g1:1,suffix:''}},
+ {W:1080,H:1920,F:1.7,ar:'9/16',mw:'420px',LY:{base:520,cred:300,fy:250,dots:170,g0:.35,g1:.8,suffix:'-reels'}},
+ {W:1080,H:1350,F:1.5,ar:'4/5',mw:'560px',LY:{base:120,cred:36,fy:120,dots:56,g0:.4,g1:1,suffix:'-4x5'}}];
+function setFormat(m){m=+m||0;MODE=m;const f=FORMATS[m];V=m>0;W=f.W;H=f.H;F=f.F;LY=f.LY;cv.width=W;cv.height=H;
+ const bx=document.getElementById('filmBox');bx.style.aspectRatio=f.ar;bx.style.maxWidth=f.mw;bx.style.margin=V?'0 auto':'';
  if(!playing&&ready>=SCENES.length)render(0)}
 window._filmFormat=setFormat;cv.width=W;cv.height=H;
 const faces=new Image();faces.src='assets/anna-saga.webp';
@@ -48,7 +51,7 @@ function face(cx,cy,r,fx,fy){
  ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=20;ctx.fill();ctx.shadowBlur=0;ctx.clip();
  if(faces.naturalWidth){const iw=faces.naturalWidth,ih=faces.naturalHeight,cs=iw*.42;ctx.drawImage(faces,fx*iw-cs/2,fy*ih-cs/2,cs,cs,cx-r,cy-r,r*2,r*2)}
  ctx.restore();ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke()}
-function grad(){const g=ctx.createLinearGradient(0,V?H*.35:H*.45,0,V?H*.8:H);g.addColorStop(0,'rgba(10,14,28,0)');g.addColorStop(1,'rgba(10,14,28,.82)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+function grad(){const g=ctx.createLinearGradient(0,H*LY.g0,0,H*LY.g1);g.addColorStop(0,'rgba(10,14,28,0)');g.addColorStop(1,'rgba(10,14,28,.82)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
 function wrap(s,maxW){ctx.font=arguments[2]||ctx.font;const w=s.split(' '),out=[];let l='';for(const x of w){const t=l?l+' '+x:x;if(ctx.measureText(t).width>maxW&&l){out.push(l);l=x}else l=t}if(l)out.push(l);return out}
 function px(n){return Math.round(n*F)+'px'}
 function text(s,x,y,font,col,a,align){ctx.globalAlpha=a;ctx.font=font;ctx.fillStyle=col;ctx.textAlign=align||'left';ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=12;ctx.fillText(s,x,y);ctx.shadowBlur=0;ctx.globalAlpha=1;ctx.textAlign='left'}
@@ -70,17 +73,17 @@ function render(t){
   if(i===0&&lt<FADE){ctx.fillStyle=`rgba(11,16,32,${1-lt/FADE})`;ctx.fillRect(0,0,W,H)}
   grad();
   const a=Math.max(0,Math.min(1,(lt-.35)/.6))*Math.min(1,(SCN-lt)/.5),dy=(1-a)*18;
-  const X=V?70:64,base=V?H-520:H-55,tf='600 '+px(58)+' "Cormorant Garamond", Georgia, serif',sf='500 '+px(22)+' Inter, sans-serif';
+  const X=V?70:64,base=H-LY.base,tf='600 '+px(58)+' "Cormorant Garamond", Georgia, serif',sf='500 '+px(22)+' Inter, sans-serif';
   ctx.font=tf;const tl=V?wrap(s.t,W-2*X):[s.t];ctx.font=sf;const sl=V?wrap(s.s,W-2*X):[s.s];
   const lh=58*F*1.05,sh=22*F*1.4,yS=base-(sl.length-1)*sh,yT=yS-40*F-(tl.length-1)*lh;
   text(s.k.toUpperCase(),X,yT-lh+8*F+dy,'700 '+px(18)+' Inter, sans-serif','#ffb4a5',a);
   tl.forEach((l,j)=>text(l,X-2,yT+j*lh+dy,tf,'#fff',a));
   sl.forEach((l,j)=>text(l,X,yS+j*sh+dy,sf,'rgba(255,255,255,.92)',a));
-  text('Foto: '+s.c+' · Wikimedia Commons',V?W/2:W-20,V?H-300:H-16,'500 '+px(12)+' Inter, sans-serif','rgba(255,255,255,.65)',1,V?'center':'right');
+  text('Foto: '+s.c+' · Wikimedia Commons',V?W/2:W-20,H-LY.cred,'500 '+px(12)+' Inter, sans-serif','rgba(255,255,255,.65)',1,V?'center':'right');
   // små porträtt i hörnet
-  const fr=32*F,fy=V?250:70;face(W-fr*3.4,fy,fr,.30,.43);face(W-fr*1.5,fy,fr,.715,.47);
+  const fr=32*F,fy=LY.fy;face(W-fr*3.4,fy,fr,.30,.43);face(W-fr*1.5,fy,fr,.715,.47);
   // dagsindikator
-  const dw=V?(W-2*X)/SCENES.length:26;for(let d=0;d<SCENES.length;d++){ctx.fillStyle=d<=i?'#ff8a73':'rgba(255,255,255,.3)';ctx.fillRect(X+d*dw,V?170:40,dw-6,V?6:4)}
+  const dw=V?(W-2*X)/SCENES.length:26;for(let d=0;d<SCENES.length;d++){ctx.fillStyle=d<=i?'#ff8a73':'rgba(255,255,255,.3)';ctx.fillRect(X+d*dw,LY.dots,dw-6,V?6:4)}
  } else { // slutkort
   const lt=t-INTRO-SCENES.length*SCN,a=Math.min(1,lt/.9);
   cover(imgs[SCENES.length-1],1.1+lt*.01,.5,.45,1);ctx.fillStyle=`rgba(11,16,32,${.35+.4*a})`;ctx.fillRect(0,0,W,H);
@@ -137,7 +140,7 @@ recBtn.onclick=()=>{
  const mime=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));const ext=mime.startsWith('video/mp4')?'mp4':'webm';
  const chunks=[];rec=new MediaRecorder(new MediaStream(tracks),{mimeType:mime,videoBitsPerSecond:V?7e6:6e6,audioBitsPerSecond:160000});
  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
- rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:mime.split(';')[0]}));a.download='anna-saga-en-vecka-i-seoul'+(V?'-reels':'')+'.'+ext;a.click();status.textContent='Videon är nedladdad ✔';recBtn.disabled=false;rec=null};
+ rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:mime.split(';')[0]}));a.download='anna-saga-en-vecka-i-seoul'+LY.suffix+'.'+ext;a.click();status.textContent='Videon är nedladdad ✔';recBtn.disabled=false;rec=null};
  rec.start();recBtn.disabled=true;status.textContent='Spelar in hela filmen (ca '+Math.round(TOTAL)+' s) – låt fliken vara öppen…';
 };
 document.getElementById('filmFull').onclick=()=>{const b=document.getElementById('filmBox');(b.requestFullscreen||b.webkitRequestFullscreen).call(b)};
