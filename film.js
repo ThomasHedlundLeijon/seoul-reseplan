@@ -96,7 +96,8 @@ const FORMATS=[{W:1280,H:720,F:1,ar:'16/9',mw:'',LY:{base:55,cred:16,fy:70,dots:
  {W:1080,H:1350,F:1.5,ar:'4/5',mw:'560px',LY:{base:120,cred:36,fy:120,dots:56,g0:.4,g1:1,suffix:'-4x5'}},
  {W:1080,H:1080,F:1.4,ar:'1/1',mw:'600px',LY:{base:100,cred:30,fy:100,dots:46,g0:.35,g1:1,suffix:'-1x1'}},
  {W:1080,H:1920,F:1.7,ar:'9/16',mw:'420px',LY:{base:0,cred:0,fy:400,dots:215,g0:0,g1:1,suffix:'-tiktok',tiktok:true}},
- {W:1080,H:1920,F:1.7,ar:'9/16',mw:'420px',LY:{base:0,cred:0,fy:400,dots:215,g0:0,g1:1,suffix:'-shorts',tiktok:true,shorts:true}}];
+ {W:1080,H:1920,F:1.7,ar:'9/16',mw:'420px',LY:{base:0,cred:0,fy:400,dots:215,g0:0,g1:1,suffix:'-shorts',tiktok:true,shorts:true}},
+ {W:1080,H:1920,F:1.7,ar:'9/16',mw:'420px',LY:{base:0,cred:0,fy:400,dots:215,g0:0,g1:1,suffix:'-reels',tiktok:true,ig:true}}];
 function setFormat(m){m=+m||0;MODE=m;const f=FORMATS[m];V=m>0;W=f.W;H=f.H;F=f.F;LY=f.LY;cv.width=W;cv.height=H;
  const bx=document.getElementById('filmBox');bx.style.aspectRatio=f.ar;bx.style.maxWidth=f.mw;bx.style.margin=V?'0 auto':'';
  if(!playing&&ready>=SCENES.length)render(0)}
@@ -175,7 +176,7 @@ function render(t){
   face(W/2-75*F,H/2-90*F+OY,62*F,.30,.43);face(W/2+75*F,H/2-90*F+OY,62*F,.715,.47);
   text('Seoul Glow',W/2,H/2+40*F+OY,'italic 600 '+px(76)+' "Cormorant Garamond", Georgia, serif','#fff',a,'center');
   text(T().clinic,W/2,H/2+88*F+OY,'500 '+px(V?20:24)+' Inter, sans-serif','#fff',a,'center');
-  if(V){text('snyggochstil.com',W/2,H/2+132*F+OY,'600 '+px(22)+' Inter, sans-serif','#ffd2c8',a,'center');text(LY.shorts?T().yt:LY.tiktok?T().tt:T().ig,W/2,H/2+168*F+OY,'500 '+px(18)+' Inter, sans-serif','#ffd2c8',a,'center')}
+  if(V){text('snyggochstil.com',W/2,H/2+132*F+OY,'600 '+px(22)+' Inter, sans-serif','#ffd2c8',a,'center');text(LY.shorts?T().yt:LY.ig?T().ig:LY.tiktok?T().tt:T().ig,W/2,H/2+168*F+OY,'500 '+px(18)+' Inter, sans-serif','#ffd2c8',a,'center')}
   else text('snyggochstil.com  ·  '+T().ig,W/2,H/2+128,'600 20px Inter, sans-serif','#ffd2c8',a,'center');
   if(lt>OUTRO-1){ctx.fillStyle=`rgba(0,0,0,${lt-(OUTRO-1)})`;ctx.fillRect(0,0,W,H)}
  }
