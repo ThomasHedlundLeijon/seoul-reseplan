@@ -36,10 +36,11 @@ const SUBS=[{a:.3,b:INTRO,t:'Vi tar med vår klinik till Seoul'}];
 SUBLINES.forEach((p,i)=>{const s0=INTRO+i*SCN;SUBS.push({a:s0+.15,b:s0+SCN/2,t:p[0]},{a:s0+SCN/2,b:s0+SCN,t:p[1]})});
 {const o=INTRO+SCENES.length*SCN;SUBS.push({a:o+.2,b:o+2.4,t:'Följ Anna & Saga på resan'},{a:o+2.4,b:TOTAL-.5,t:'Länk i bio · snyggochstil.com'})}
 function srtTime(x){const ms=Math.round(x*1000),h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60,s=Math.floor(ms/1000)%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+','+String(ms%1000).padStart(3,'0')}
-window._filmSRT=()=>SUBS.map((u,i)=>(i+1)+'\n'+srtTime(u.a)+' --> '+srtTime(u.b)+'\n'+u.t+'\n').join('\n');
+const SUBS_SHORTS=SUBS.slice(0,-2);{const o=INTRO+SCENES.length*SCN;SUBS_SHORTS.push({a:o+.2,b:o+2.4,t:'Prenumerera för nästa avsnitt'},{a:o+2.4,b:TOTAL-.5,t:'Seoul Glow · snyggochstil.com'})}
+window._filmSRT=(sh)=>(sh?SUBS_SHORTS:SUBS).map((u,i)=>(i+1)+'\n'+srtTime(u.a)+' --> '+srtTime(u.b)+'\n'+u.t+'\n').join('\n');
 function rrect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function drawSubs(t){
- const u=SUBS.find(q=>t>=q.a&&t<q.b);if(!u)return;
+ const u=(LY.shorts?SUBS_SHORTS:SUBS).find(q=>t>=q.a&&t<q.b);if(!u)return;
  const k=Math.min(1,(t-u.a)/.12),sc=.92+.08*k,CX=500,CY=1170,font='800 56px Inter, sans-serif';
  ctx.font=font;const lines=wrap(u.t,780);const lh=76,y0=CY-(lines.length-1)*lh/2;
  ctx.save();ctx.translate(CX,CY);ctx.scale(sc,sc);ctx.translate(-CX,-CY);ctx.globalAlpha=k;
@@ -55,7 +56,8 @@ const FORMATS=[{W:1280,H:720,F:1,ar:'16/9',mw:'',LY:{base:55,cred:16,fy:70,dots:
  {W:1080,H:1920,F:1.7,ar:'9/16',mw:'420px',LY:{base:520,cred:300,fy:250,dots:170,g0:.35,g1:.8,suffix:'-reels'}},
  {W:1080,H:1350,F:1.5,ar:'4/5',mw:'560px',LY:{base:120,cred:36,fy:120,dots:56,g0:.4,g1:1,suffix:'-4x5'}},
  {W:1080,H:1080,F:1.4,ar:'1/1',mw:'600px',LY:{base:100,cred:30,fy:100,dots:46,g0:.35,g1:1,suffix:'-1x1'}},
- {W:1080,H:1920,F:1.7,ar:'9/16',mw:'420px',LY:{base:0,cred:0,fy:400,dots:215,g0:0,g1:1,suffix:'-tiktok',tiktok:true}}];
+ {W:1080,H:1920,F:1.7,ar:'9/16',mw:'420px',LY:{base:0,cred:0,fy:400,dots:215,g0:0,g1:1,suffix:'-tiktok',tiktok:true}},
+ {W:1080,H:1920,F:1.7,ar:'9/16',mw:'420px',LY:{base:0,cred:0,fy:400,dots:215,g0:0,g1:1,suffix:'-shorts',tiktok:true,shorts:true}}];
 function setFormat(m){m=+m||0;MODE=m;const f=FORMATS[m];V=m>0;W=f.W;H=f.H;F=f.F;LY=f.LY;cv.width=W;cv.height=H;
  const bx=document.getElementById('filmBox');bx.style.aspectRatio=f.ar;bx.style.maxWidth=f.mw;bx.style.margin=V?'0 auto':'';
  if(!playing&&ready>=SCENES.length)render(0)}
@@ -134,7 +136,7 @@ function render(t){
   face(W/2-75*F,H/2-90*F+OY,62*F,.30,.43);face(W/2+75*F,H/2-90*F+OY,62*F,.715,.47);
   text('Seoul Glow',W/2,H/2+40*F+OY,'italic 600 '+px(76)+' "Cormorant Garamond", Georgia, serif','#fff',a,'center');
   text('Anna & Saga · Estetisk Longevityklinik, Nacka',W/2,H/2+88*F+OY,'500 '+px(V?20:24)+' Inter, sans-serif','#fff',a,'center');
-  if(V){text('snyggochstil.com',W/2,H/2+132*F+OY,'600 '+px(22)+' Inter, sans-serif','#ffd2c8',a,'center');text(LY.tiktok?'följ resan på TikTok, YouTube & Instagram':'följ resan på YouTube & Instagram',W/2,H/2+168*F+OY,'500 '+px(18)+' Inter, sans-serif','#ffd2c8',a,'center')}
+  if(V){text('snyggochstil.com',W/2,H/2+132*F+OY,'600 '+px(22)+' Inter, sans-serif','#ffd2c8',a,'center');text(LY.shorts?'prenumerera på YouTube för fler avsnitt':LY.tiktok?'följ resan på TikTok, YouTube & Instagram':'följ resan på YouTube & Instagram',W/2,H/2+168*F+OY,'500 '+px(18)+' Inter, sans-serif','#ffd2c8',a,'center')}
   else text('snyggochstil.com  ·  följ resan på YouTube & Instagram',W/2,H/2+128,'600 20px Inter, sans-serif','#ffd2c8',a,'center');
   if(lt>OUTRO-1){ctx.fillStyle=`rgba(0,0,0,${lt-(OUTRO-1)})`;ctx.fillRect(0,0,W,H)}
  }
