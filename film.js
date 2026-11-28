@@ -32,15 +32,54 @@ const SUBLINES=[
  ['Och maten…','bibimbap, kimchi och långa middagar'],
  ['Regnbågsfontänen vid Hanfloden','kvällens höjdpunkt'],
  ['Hem med nya idéer','till kliniken i Nacka']];
-const SUBS=[{a:.3,b:INTRO,t:'Vi tar med vår klinik till Seoul'}];
-SUBLINES.forEach((p,i)=>{const s0=INTRO+i*SCN;SUBS.push({a:s0+.15,b:s0+SCN/2,t:p[0]},{a:s0+SCN/2,b:s0+SCN,t:p[1]})});
-{const o=INTRO+SCENES.length*SCN;SUBS.push({a:o+.2,b:o+2.4,t:'Följ Anna & Saga på resan'},{a:o+2.4,b:TOTAL-.5,t:'Länk i bio · snyggochstil.com'})}
+/* English texts */
+const EN_SCENES=[
+ ['Day 1','Landing at Incheon','Welcome to Korea – AREX to the city in 45 minutes'],
+ ['Day 1','Seoul unfolds','Ten million people, mountains and the Han River'],
+ ['Day 2–3','Congress at COEX','AMWC, KIMES and Cosmobeauty – the future of aesthetics'],
+ ['Day 4','Clinic visits in Gangnam','See how the world’s beauty clinics work'],
+ ['Day 5','Longevity in Cheongdam','Measurement, follow-up and membership – the Chaum model'],
+ ['Evening','K-beauty in Myeongdong','Serums, SPF and ampoules – the capital of skincare'],
+ ['Pause','A breather at Bongeunsa','A thousand-year-old temple across from the expo hall'],
+ ['Weekend','Royal Gyeongbokgung','History, hanbok and colours to be inspired by'],
+ ['Weekend','Vlogging in Bukchon','Golden hour among the hanok houses'],
+ ['Style','Cafés in Seongsu','Seoul’s creative district – style, fashion and trends'],
+ ['Taste','Korean food','Bibimbap, kimchi and long dinners'],
+ ['Evening','Rainbow Fountain on the Han','Light show over Banpo Bridge'],
+ ['Heading home','Home with new ideas','New treatments, partners – and an audience that wants to follow along']];
+const EN_SUBLINES=[
+ ['Day one – we land in Incheon!','45 minutes by train into the city'],
+ ['Seoul – ten million people','and the world’s beauty capital'],
+ ['Congress at COEX','the future of aesthetics on show'],
+ ['Visiting clinics in Gangnam','how do the very best work?'],
+ ['Longevity in Cheongdam','measurement, follow-up and membership'],
+ ['K-beauty in Myeongdong','serums, SPF and ampoules everywhere'],
+ ['A break at Bongeunsa','a thousand-year-old temple in Gangnam'],
+ ['Weekend at Gyeongbokgung','colours to be inspired by'],
+ ['Golden hour in Bukchon','perfect for the vlog'],
+ ['Cafés and style in Seongsu','Seoul’s creative district'],
+ ['And the food…','bibimbap, kimchi and long dinners'],
+ ['The Rainbow Fountain on the Han','the highlight of the evening'],
+ ['Home with new ideas','for our clinic in Sweden']];
+const TX={
+ sv:{intro:'Vi tar med vår klinik till Seoul',follow:'Följ Anna & Saga på resan',bio:'Länk i bio · snyggochstil.com',sub:'Prenumerera för nästa avsnitt',glow:'Seoul Glow · snyggochstil.com',
+  title:'Anna & Saga i Seoul',tag:'EN MÖJLIG VISTELSE · JOBBRESA 2027',photo:'Foto: ',clinic:'Anna & Saga · Estetisk Longevityklinik, Nacka',
+  yt:'prenumerera på YouTube för fler avsnitt',tt:'följ resan på TikTok, YouTube & Instagram',ig:'följ resan på YouTube & Instagram'},
+ en:{intro:'We’re taking our clinic to Seoul',follow:'Follow Anna & Saga on the trip',bio:'Link in bio · snyggochstil.com',sub:'Subscribe for the next episode',glow:'Seoul Glow · snyggochstil.com',
+  title:'Anna & Saga in Seoul',tag:'A POSSIBLE STAY · BUSINESS TRIP 2027',photo:'Photo: ',clinic:'Anna & Saga · Aesthetic Longevity Clinic, Nacka, Sweden',
+  yt:'subscribe on YouTube for more episodes',tt:'follow the trip on TikTok, YouTube & Instagram',ig:'follow the trip on YouTube & Instagram'}};
+let LANG='sv';const T=()=>TX[LANG];
+function setLang(l){LANG=l==='en'?'en':'sv';if(!playing&&ready>=SCENES.length)render(0)}
+window._filmLang=setLang;
+function sceneText(i){const s=SCENES[i];return LANG==='en'?Object.assign({},s,{k:EN_SCENES[i][0],t:EN_SCENES[i][1],s:EN_SCENES[i][2]}):s}
+function subsFor(shorts){const tx=TX[LANG],lines=LANG==='en'?EN_SUBLINES:SUBLINES,o=INTRO+SCENES.length*SCN;
+ const L=[{a:.3,b:INTRO,t:tx.intro}];lines.forEach((p,i)=>{const s0=INTRO+i*SCN;L.push({a:s0+.15,b:s0+SCN/2,t:p[0]},{a:s0+SCN/2,b:s0+SCN,t:p[1]})});
+ L.push({a:o+.2,b:o+2.4,t:shorts?tx.sub:tx.follow},{a:o+2.4,b:TOTAL-.5,t:shorts?tx.glow:tx.bio});return L}
 function srtTime(x){const ms=Math.round(x*1000),h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60,s=Math.floor(ms/1000)%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+','+String(ms%1000).padStart(3,'0')}
-const SUBS_SHORTS=SUBS.slice(0,-2);{const o=INTRO+SCENES.length*SCN;SUBS_SHORTS.push({a:o+.2,b:o+2.4,t:'Prenumerera för nästa avsnitt'},{a:o+2.4,b:TOTAL-.5,t:'Seoul Glow · snyggochstil.com'})}
-window._filmSRT=(sh)=>(sh?SUBS_SHORTS:SUBS).map((u,i)=>(i+1)+'\n'+srtTime(u.a)+' --> '+srtTime(u.b)+'\n'+u.t+'\n').join('\n');
+window._filmSRT=(sh)=>subsFor(sh).map((u,i)=>(i+1)+'\n'+srtTime(u.a)+' --> '+srtTime(u.b)+'\n'+u.t+'\n').join('\n');
 function rrect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function drawSubs(t){
- const u=(LY.shorts?SUBS_SHORTS:SUBS).find(q=>t>=q.a&&t<q.b);if(!u)return;
+ const u=subsFor(LY.shorts).find(q=>t>=q.a&&t<q.b);if(!u)return;
  const k=Math.min(1,(t-u.a)/.12),sc=.92+.08*k,CX=500,CY=1170,font='800 56px Inter, sans-serif';
  ctx.font=font;const lines=wrap(u.t,780);const lh=76,y0=CY-(lines.length-1)*lh/2;
  ctx.save();ctx.translate(CX,CY);ctx.scale(sc,sc);ctx.translate(-CX,-CY);ctx.globalAlpha=k;
@@ -97,10 +136,10 @@ function render(t){
   cover(imgs[1],1.25-t*.03,.5,.5,.35);ctx.fillStyle='rgba(11,16,32,.55)';ctx.fillRect(0,0,W,H);
   const IY=LY.tiktok?-380:0;
   face(W/2-80*F,H/2-60*F+IY,70*F,.30,.43);face(W/2+80*F,H/2-60*F+IY,70*F,.715,.47);
-  text('Anna & Saga i Seoul',W/2,H/2+90*F+IY,'italic 600 '+px(64)+' "Cormorant Garamond", Georgia, serif','#fff',a,'center');
-  text('EN MÖJLIG VISTELSE · JOBBRESA 2027',W/2,H/2+135*F+IY,'600 '+px(20)+' Inter, sans-serif','#ffd2c8',a,'center');
+  text(T().title,W/2,H/2+90*F+IY,'italic 600 '+px(64)+' "Cormorant Garamond", Georgia, serif','#fff',a,'center');
+  text(T().tag,W/2,H/2+135*F+IY,'600 '+px(20)+' Inter, sans-serif','#ffd2c8',a,'center');
  } else if(t<INTRO+SCENES.length*SCN){
-  const st=t-INTRO,i=Math.floor(st/SCN),lt=st-i*SCN,s=SCENES[i];
+  const st=t-INTRO,i=Math.floor(st/SCN),lt=st-i*SCN,s=sceneText(i);
   const draw=(k,l)=>{const S=SCENES[k],u=Math.min(1,l/(SCN+FADE)),e=ease(u);
    cover(imgs[k],S.z[0]+(S.z[1]-S.z[0])*e,S.p[0][0]+(S.p[1][0]-S.p[0][0])*e,S.p[0][1]+(S.p[1][1]-S.p[0][1])*e,1)};
   draw(i,lt);
@@ -113,7 +152,7 @@ function render(t){
    const X=70,tf='600 88px "Cormorant Garamond", Georgia, serif';ctx.font=tf;const tl=wrap(s.t,W-2*X-60);
    text(s.k.toUpperCase(),X,300+dy,'700 30px Inter, sans-serif','#ffb4a5',a);
    tl.forEach((l,j)=>text(l,X-2,385+j*88+dy,tf,'#fff',a));
-   text('Foto: '+s.c+' · Wikimedia Commons',X,385+tl.length*88-20,'500 20px Inter, sans-serif','rgba(255,255,255,.7)',a);
+   text(T().photo+s.c+' · Wikimedia Commons',X,385+tl.length*88-20,'500 20px Inter, sans-serif','rgba(255,255,255,.7)',a);
    const dw=(W-2*X)/SCENES.length;for(let d=0;d<SCENES.length;d++){ctx.fillStyle=d<=i?'#ff8a73':'rgba(255,255,255,.3)';ctx.fillRect(X+d*dw,LY.dots,dw-6,6)}
   } else {
   grad();
@@ -123,7 +162,7 @@ function render(t){
   text(s.k.toUpperCase(),X,yT-lh+8*F+dy,'700 '+px(18)+' Inter, sans-serif','#ffb4a5',a);
   tl.forEach((l,j)=>text(l,X-2,yT+j*lh+dy,tf,'#fff',a));
   sl.forEach((l,j)=>text(l,X,yS+j*sh+dy,sf,'rgba(255,255,255,.92)',a));
-  text('Foto: '+s.c+' · Wikimedia Commons',V?W/2:W-20,H-LY.cred,'500 '+px(12)+' Inter, sans-serif','rgba(255,255,255,.65)',1,V?'center':'right');
+  text(T().photo+s.c+' · Wikimedia Commons',V?W/2:W-20,H-LY.cred,'500 '+px(12)+' Inter, sans-serif','rgba(255,255,255,.65)',1,V?'center':'right');
   // små porträtt i hörnet
   const fr=32*F,fy=LY.fy;face(W-fr*3.4,fy,fr,.30,.43);face(W-fr*1.5,fy,fr,.715,.47);
   // dagsindikator
@@ -135,9 +174,9 @@ function render(t){
   const OY=LY.tiktok?-380:0;
   face(W/2-75*F,H/2-90*F+OY,62*F,.30,.43);face(W/2+75*F,H/2-90*F+OY,62*F,.715,.47);
   text('Seoul Glow',W/2,H/2+40*F+OY,'italic 600 '+px(76)+' "Cormorant Garamond", Georgia, serif','#fff',a,'center');
-  text('Anna & Saga · Estetisk Longevityklinik, Nacka',W/2,H/2+88*F+OY,'500 '+px(V?20:24)+' Inter, sans-serif','#fff',a,'center');
-  if(V){text('snyggochstil.com',W/2,H/2+132*F+OY,'600 '+px(22)+' Inter, sans-serif','#ffd2c8',a,'center');text(LY.shorts?'prenumerera på YouTube för fler avsnitt':LY.tiktok?'följ resan på TikTok, YouTube & Instagram':'följ resan på YouTube & Instagram',W/2,H/2+168*F+OY,'500 '+px(18)+' Inter, sans-serif','#ffd2c8',a,'center')}
-  else text('snyggochstil.com  ·  följ resan på YouTube & Instagram',W/2,H/2+128,'600 20px Inter, sans-serif','#ffd2c8',a,'center');
+  text(T().clinic,W/2,H/2+88*F+OY,'500 '+px(V?20:24)+' Inter, sans-serif','#fff',a,'center');
+  if(V){text('snyggochstil.com',W/2,H/2+132*F+OY,'600 '+px(22)+' Inter, sans-serif','#ffd2c8',a,'center');text(LY.shorts?T().yt:LY.tiktok?T().tt:T().ig,W/2,H/2+168*F+OY,'500 '+px(18)+' Inter, sans-serif','#ffd2c8',a,'center')}
+  else text('snyggochstil.com  ·  '+T().ig,W/2,H/2+128,'600 20px Inter, sans-serif','#ffd2c8',a,'center');
   if(lt>OUTRO-1){ctx.fillStyle=`rgba(0,0,0,${lt-(OUTRO-1)})`;ctx.fillRect(0,0,W,H)}
  }
  if(LY.tiktok)drawSubs(t);
@@ -187,7 +226,7 @@ recBtn.onclick=()=>{
  const mime=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));const ext=mime.startsWith('video/mp4')?'mp4':'webm';
  const chunks=[];rec=new MediaRecorder(new MediaStream(tracks),{mimeType:mime,videoBitsPerSecond:V?7e6:6e6,audioBitsPerSecond:160000});
  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
- rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:mime.split(';')[0]}));a.download='anna-saga-en-vecka-i-seoul'+LY.suffix+'.'+ext;a.click();status.textContent='Videon är nedladdad ✔';recBtn.disabled=false;rec=null};
+ rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:mime.split(';')[0]}));a.download=(LANG==='en'?'anna-saga-a-week-in-seoul':'anna-saga-en-vecka-i-seoul')+LY.suffix+'.'+ext;a.click();status.textContent='Videon är nedladdad ✔';recBtn.disabled=false;rec=null};
  rec.start();recBtn.disabled=true;status.textContent='Spelar in hela filmen (ca '+Math.round(TOTAL)+' s) – låt fliken vara öppen…';
 };
 document.getElementById('filmFull').onclick=()=>{const b=document.getElementById('filmBox');(b.requestFullscreen||b.webkitRequestFullscreen).call(b)};

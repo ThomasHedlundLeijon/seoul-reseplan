@@ -188,6 +188,7 @@ section[id]{scroll-margin-top:56px}
   <div id="filmBox"><canvas id="filmCanvas"></canvas></div>
   <div class="hud">
     <button class="btn" id="filmPlay">▶ Spela upp filmen</button>
+    <span class="tabs" style="margin:0" id="lang"><button class="on" data-l="sv">🇸🇪 Svenska</button><button data-l="en">🇬🇧 English</button></span>
     <span class="tabs" style="margin:0" id="fmt"><button class="on" data-v="0">Liggande 16:9</button><button data-v="1">Instagram Reels 9:16</button><button data-v="2">Instagram-flöde 4:5</button><button data-v="3">Instagram kvadrat 1:1</button><button data-v="4">TikTok 9:16 med undertexter</button><button data-v="5">YouTube Shorts 9:16</button></span>
     <button class="btn ghost" id="filmFull">⛶ Helskärm</button>
     <button class="btn ghost" id="filmRec">⏺ Spela in egen version</button>
@@ -195,6 +196,9 @@ section[id]{scroll-margin-top:56px}
     <a class="btn ghost" href="assets/en-vecka-i-seoul-tiktok.srt" download>💬 Undertexter (.srt)</a>
     <a class="btn ghost" href="assets/en-vecka-i-seoul-shorts.mp4" download>▶️ MP4 för YouTube Shorts</a>
     <a class="btn ghost" href="assets/en-vecka-i-seoul-shorts.srt" download>💬 Shorts-undertexter (.srt)</a>
+    <a class="btn ghost" href="assets/a-week-in-seoul-tiktok.mp4" download>🇬🇧 TikTok in English</a>
+    <a class="btn ghost" href="assets/a-week-in-seoul-shorts.mp4" download>🇬🇧 YouTube Shorts in English</a>
+    <a class="btn ghost" href="assets/a-week-in-seoul-shorts.srt" download>💬 English subtitles (.srt)</a>
     <a class="btn ghost" href="assets/en-vecka-i-seoul-reels.mp4" download>📱 MP4 för Instagram Reels (9:16)</a>
     <a class="btn ghost" href="assets/en-vecka-i-seoul-1x1.mp4" download>⬛ MP4 kvadrat (1:1)</a>
     <a class="btn ghost" href="assets/en-vecka-i-seoul-4x5.mp4" download>🖼 MP4 för Instagram-flödet (4:5)</a>
@@ -796,6 +800,7 @@ loadScen();
 </script>
 <script src="film.js"></script>
 <script>document.querySelectorAll("#fmt button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#fmt button").forEach(x=>x.classList.toggle("on",x===b));_filmFormat(+b.dataset.v)});</script>
+<script>document.querySelectorAll("#lang button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#lang button").forEach(x=>x.classList.toggle("on",x===b));_filmLang(b.dataset.l)});</script>
 <script>addEventListener("scroll",()=>document.getElementById("toTop").classList.toggle("show",scrollY>innerHeight*1.2),{passive:true});</script>
 </body>
 </html>
