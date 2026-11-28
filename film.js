@@ -17,6 +17,36 @@ const SCENES=[
 ];
 const INTRO=3,SCN=3.9,OUTRO=4.6,FADE=.8; // totalt ca 58 s (under 60 s för Instagram-flödet)
 const TOTAL=INTRO+SCENES.length*SCN+OUTRO;
+/* Svenska undertexter (TikTok-versionen) – två repliker per scen */
+const SUBLINES=[
+ ['Dag ett – vi landar i Incheon!','45 minuter med tåget in till stan'],
+ ['Seoul – tio miljoner människor','och världens skönhetshuvudstad'],
+ ['Kongress vid COEX','här visas framtidens estetik'],
+ ['Vi besöker kliniker i Gangnam','hur jobbar de allra bästa?'],
+ ['Longevity i Cheongdam','mätning, uppföljning och medlemskap'],
+ ['K-beauty i Myeongdong','serum, SPF och ampuller överallt'],
+ ['En paus vid Bongeunsa','ett tusenårigt tempel mitt i Gangnam'],
+ ['Helg vid Gyeongbokgung','färger att inspireras av'],
+ ['Gyllene timmen i Bukchon','perfekt för vloggen'],
+ ['Kaféer och stil i Seongsu','Seouls kreativa kvarter'],
+ ['Och maten…','bibimbap, kimchi och långa middagar'],
+ ['Regnbågsfontänen vid Hanfloden','kvällens höjdpunkt'],
+ ['Hem med nya idéer','till kliniken i Nacka']];
+const SUBS=[{a:.3,b:INTRO,t:'Vi tar med vår klinik till Seoul'}];
+SUBLINES.forEach((p,i)=>{const s0=INTRO+i*SCN;SUBS.push({a:s0+.15,b:s0+SCN/2,t:p[0]},{a:s0+SCN/2,b:s0+SCN,t:p[1]})});
+{const o=INTRO+SCENES.length*SCN;SUBS.push({a:o+.2,b:o+2.4,t:'Följ Anna & Saga på resan'},{a:o+2.4,b:TOTAL-.5,t:'Länk i bio · snyggochstil.com'})}
+function srtTime(x){const ms=Math.round(x*1000),h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60,s=Math.floor(ms/1000)%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+','+String(ms%1000).padStart(3,'0')}
+window._filmSRT=()=>SUBS.map((u,i)=>(i+1)+'\n'+srtTime(u.a)+' --> '+srtTime(u.b)+'\n'+u.t+'\n').join('\n');
+function rrect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function drawSubs(t){
+ const u=SUBS.find(q=>t>=q.a&&t<q.b);if(!u)return;
+ const k=Math.min(1,(t-u.a)/.12),sc=.92+.08*k,CX=500,CY=1170,font='800 56px Inter, sans-serif';
+ ctx.font=font;const lines=wrap(u.t,780);const lh=76,y0=CY-(lines.length-1)*lh/2;
+ ctx.save();ctx.translate(CX,CY);ctx.scale(sc,sc);ctx.translate(-CX,-CY);ctx.globalAlpha=k;
+ lines.forEach((l,j)=>{ctx.font=font;const w=ctx.measureText(l).width,y=y0+j*lh;
+  ctx.fillStyle='rgba(0,0,0,.62)';rrect(CX-w/2-22,y-50,w+44,68,14);ctx.fill();
+  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(l,CX,y)});
+ ctx.restore();ctx.textAlign='left'}
 window.FILM_SCENES=SCENES;
 
 const cv=document.getElementById('filmCanvas'),ctx=cv.getContext('2d');
@@ -24,7 +54,8 @@ let W=1280,H=720,V=false,F=1,MODE=0,LY={base:55,cred:16,fy:70,dots:40,g0:.45,g1:
 const FORMATS=[{W:1280,H:720,F:1,ar:'16/9',mw:'',LY:{base:55,cred:16,fy:70,dots:40,g0:.45,g1:1,suffix:''}},
  {W:1080,H:1920,F:1.7,ar:'9/16',mw:'420px',LY:{base:520,cred:300,fy:250,dots:170,g0:.35,g1:.8,suffix:'-reels'}},
  {W:1080,H:1350,F:1.5,ar:'4/5',mw:'560px',LY:{base:120,cred:36,fy:120,dots:56,g0:.4,g1:1,suffix:'-4x5'}},
- {W:1080,H:1080,F:1.4,ar:'1/1',mw:'600px',LY:{base:100,cred:30,fy:100,dots:46,g0:.35,g1:1,suffix:'-1x1'}}];
+ {W:1080,H:1080,F:1.4,ar:'1/1',mw:'600px',LY:{base:100,cred:30,fy:100,dots:46,g0:.35,g1:1,suffix:'-1x1'}},
+ {W:1080,H:1920,F:1.7,ar:'9/16',mw:'420px',LY:{base:0,cred:0,fy:400,dots:215,g0:0,g1:1,suffix:'-tiktok',tiktok:true}}];
 function setFormat(m){m=+m||0;MODE=m;const f=FORMATS[m];V=m>0;W=f.W;H=f.H;F=f.F;LY=f.LY;cv.width=W;cv.height=H;
  const bx=document.getElementById('filmBox');bx.style.aspectRatio=f.ar;bx.style.maxWidth=f.mw;bx.style.margin=V?'0 auto':'';
  if(!playing&&ready>=SCENES.length)render(0)}
@@ -62,9 +93,10 @@ function render(t){
  if(t<INTRO){ // intro-kort
   const a=Math.min(1,t/.8);
   cover(imgs[1],1.25-t*.03,.5,.5,.35);ctx.fillStyle='rgba(11,16,32,.55)';ctx.fillRect(0,0,W,H);
-  face(W/2-80*F,H/2-60*F,70*F,.30,.43);face(W/2+80*F,H/2-60*F,70*F,.715,.47);
-  text('Anna & Saga i Seoul',W/2,H/2+90*F,'italic 600 '+px(64)+' "Cormorant Garamond", Georgia, serif','#fff',a,'center');
-  text('EN MÖJLIG VISTELSE · JOBBRESA 2027',W/2,H/2+135*F,'600 '+px(20)+' Inter, sans-serif','#ffd2c8',a,'center');
+  const IY=LY.tiktok?-380:0;
+  face(W/2-80*F,H/2-60*F+IY,70*F,.30,.43);face(W/2+80*F,H/2-60*F+IY,70*F,.715,.47);
+  text('Anna & Saga i Seoul',W/2,H/2+90*F+IY,'italic 600 '+px(64)+' "Cormorant Garamond", Georgia, serif','#fff',a,'center');
+  text('EN MÖJLIG VISTELSE · JOBBRESA 2027',W/2,H/2+135*F+IY,'600 '+px(20)+' Inter, sans-serif','#ffd2c8',a,'center');
  } else if(t<INTRO+SCENES.length*SCN){
   const st=t-INTRO,i=Math.floor(st/SCN),lt=st-i*SCN,s=SCENES[i];
   const draw=(k,l)=>{const S=SCENES[k],u=Math.min(1,l/(SCN+FADE)),e=ease(u);
@@ -72,8 +104,17 @@ function render(t){
   draw(i,lt);
   if(i>0&&lt<FADE){ctx.save();ctx.globalAlpha=1-lt/FADE;draw(i-1,lt+SCN);ctx.restore()}
   if(i===0&&lt<FADE){ctx.fillStyle=`rgba(11,16,32,${1-lt/FADE})`;ctx.fillRect(0,0,W,H)}
-  grad();
   const a=Math.max(0,Math.min(1,(lt-.35)/.6))*Math.min(1,(SCN-lt)/.5),dy=(1-a)*18;
+  if(LY.tiktok){
+   let g=ctx.createLinearGradient(0,0,0,H*.4);g.addColorStop(0,'rgba(10,14,28,.78)');g.addColorStop(1,'rgba(10,14,28,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H*.4);
+   g=ctx.createLinearGradient(0,H*.7,0,H);g.addColorStop(0,'rgba(10,14,28,0)');g.addColorStop(1,'rgba(10,14,28,.6)');ctx.fillStyle=g;ctx.fillRect(0,H*.7,W,H*.3);
+   const X=70,tf='600 88px "Cormorant Garamond", Georgia, serif';ctx.font=tf;const tl=wrap(s.t,W-2*X-60);
+   text(s.k.toUpperCase(),X,300+dy,'700 30px Inter, sans-serif','#ffb4a5',a);
+   tl.forEach((l,j)=>text(l,X-2,385+j*88+dy,tf,'#fff',a));
+   text('Foto: '+s.c+' · Wikimedia Commons',X,385+tl.length*88-20,'500 20px Inter, sans-serif','rgba(255,255,255,.7)',a);
+   const dw=(W-2*X)/SCENES.length;for(let d=0;d<SCENES.length;d++){ctx.fillStyle=d<=i?'#ff8a73':'rgba(255,255,255,.3)';ctx.fillRect(X+d*dw,LY.dots,dw-6,6)}
+  } else {
+  grad();
   const X=V?70:64,base=H-LY.base,tf='600 '+px(58)+' "Cormorant Garamond", Georgia, serif',sf='500 '+px(22)+' Inter, sans-serif';
   ctx.font=tf;const tl=V?wrap(s.t,W-2*X):[s.t];ctx.font=sf;const sl=V?wrap(s.s,W-2*X):[s.s];
   const lh=58*F*1.05,sh=22*F*1.4,yS=base-(sl.length-1)*sh,yT=yS-40*F-(tl.length-1)*lh;
@@ -85,16 +126,19 @@ function render(t){
   const fr=32*F,fy=LY.fy;face(W-fr*3.4,fy,fr,.30,.43);face(W-fr*1.5,fy,fr,.715,.47);
   // dagsindikator
   const dw=V?(W-2*X)/SCENES.length:26;for(let d=0;d<SCENES.length;d++){ctx.fillStyle=d<=i?'#ff8a73':'rgba(255,255,255,.3)';ctx.fillRect(X+d*dw,LY.dots,dw-6,V?6:4)}
+  }
  } else { // slutkort
   const lt=t-INTRO-SCENES.length*SCN,a=Math.min(1,lt/.9);
   cover(imgs[SCENES.length-1],1.1+lt*.01,.5,.45,1);ctx.fillStyle=`rgba(11,16,32,${.35+.4*a})`;ctx.fillRect(0,0,W,H);
-  face(W/2-75*F,H/2-90*F,62*F,.30,.43);face(W/2+75*F,H/2-90*F,62*F,.715,.47);
-  text('Seoul Glow',W/2,H/2+40*F,'italic 600 '+px(76)+' "Cormorant Garamond", Georgia, serif','#fff',a,'center');
-  text('Anna & Saga · Estetisk Longevityklinik, Nacka',W/2,H/2+88*F,'500 '+px(V?20:24)+' Inter, sans-serif','#fff',a,'center');
-  if(V){text('snyggochstil.com',W/2,H/2+132*F,'600 '+px(22)+' Inter, sans-serif','#ffd2c8',a,'center');text('följ resan på YouTube & Instagram',W/2,H/2+168*F,'500 '+px(18)+' Inter, sans-serif','#ffd2c8',a,'center')}
+  const OY=LY.tiktok?-380:0;
+  face(W/2-75*F,H/2-90*F+OY,62*F,.30,.43);face(W/2+75*F,H/2-90*F+OY,62*F,.715,.47);
+  text('Seoul Glow',W/2,H/2+40*F+OY,'italic 600 '+px(76)+' "Cormorant Garamond", Georgia, serif','#fff',a,'center');
+  text('Anna & Saga · Estetisk Longevityklinik, Nacka',W/2,H/2+88*F+OY,'500 '+px(V?20:24)+' Inter, sans-serif','#fff',a,'center');
+  if(V){text('snyggochstil.com',W/2,H/2+132*F+OY,'600 '+px(22)+' Inter, sans-serif','#ffd2c8',a,'center');text(LY.tiktok?'följ resan på TikTok, YouTube & Instagram':'följ resan på YouTube & Instagram',W/2,H/2+168*F+OY,'500 '+px(18)+' Inter, sans-serif','#ffd2c8',a,'center')}
   else text('snyggochstil.com  ·  följ resan på YouTube & Instagram',W/2,H/2+128,'600 20px Inter, sans-serif','#ffd2c8',a,'center');
   if(lt>OUTRO-1){ctx.fillStyle=`rgba(0,0,0,${lt-(OUTRO-1)})`;ctx.fillRect(0,0,W,H)}
  }
+ if(LY.tiktok)drawSubs(t);
  // progress
  ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(0,H-4*F,W,4*F);ctx.fillStyle='#e2715f';ctx.fillRect(0,H-4*F,W*Math.min(1,t/TOTAL),4*F);
 }
