@@ -136,12 +136,22 @@ footer{padding:40px 0;color:var(--muted);font-size:.85rem;border-top:1px solid v
 #filmBox:fullscreen{border-radius:0}
 #filmCanvas{width:100%;height:100%;display:block;object-fit:contain}
 section[id]{scroll-margin-top:56px}
+.vgroup{margin-top:26px}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;align-items:start}
+.vcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:var(--shadow)}
+.vcard video{width:100%;border-radius:10px;background:#0b1020;display:block}
+.vcard h4{margin:10px 2px 2px;font-size:1rem}
+.vcard .meta{font-size:.78rem;color:var(--muted);margin:0 2px 8px}
+.vcard .acts{display:flex;flex-wrap:wrap;gap:6px}
+.vcard .acts a,.vcard .acts button{font:600 .78rem Inter;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:99px;padding:5px 10px;text-decoration:none;cursor:pointer}
+.vcard.wide{grid-column:span 2}
+@media (max-width:520px){.vcard.wide{grid-column:span 1}}
 </style>
 </head>
 <body>
 <nav class="top"><div class="wrap">
   <span class="brand">Seoul 2027–28</span>
-  <a href="#oversikt">Översikt</a><a href="#film">Film</a><a href="#flyg">Flygresan</a><a href="#reseval">Reseval</a><a href="#karta">Karta</a><a href="#program">Dag för dag</a><a href="#platser">Platser</a><a href="#kalkyl">Kalkylator</a><a href="#roi">ROI</a><a href="#mojligheter">Möjligheter</a><a href="#content">Content & PR</a><a href="#drift">Bokning</a><a href="#kallor">Källor</a>
+  <a href="#oversikt">Översikt</a><a href="#film">Film</a><a href="#filmer">Alla filmer</a><a href="#flyg">Flygresan</a><a href="#reseval">Reseval</a><a href="#karta">Karta</a><a href="#program">Dag för dag</a><a href="#platser">Platser</a><a href="#kalkyl">Kalkylator</a><a href="#roi">ROI</a><a href="#mojligheter">Möjligheter</a><a href="#content">Content & PR</a><a href="#drift">Bokning</a><a href="#kallor">Källor</a>
   <button id="themeBtn" aria-label="Byt tema">◐</button>
 </div></nav>
 
@@ -167,6 +177,7 @@ section[id]{scroll-margin-top:56px}
   <div class="tiles">
     <a class="tile feature" href="#film" style="--bgimg:url('https://commons.wikimedia.org/wiki/Special:FilePath/Traditional_hanok_houses_at_golden_hour_in_Bukchon_Hanok_Village_in_Seoul.jpg?width=900')"><span class="ic">🎬</span><h3>En vecka i Seoul</h3><p>Inspirationsfilm på en minut – med musik och nedladdning.</p><span class="go">Se filmen →</span></a>
     <a class="tile feature" href="#flyg" style="--bgimg:url('https://commons.wikimedia.org/wiki/Special:FilePath/Q31178924_ICN_Terminal_2_01.jpg?width=900')"><span class="ic">✈️</span><h3>Flygresan</h3><p>Planet med Anna och Saga: Arlanda → Helsingfors → Seoul.</p><span class="go">Följ flygningen →</span></a>
+    <a class="tile" href="#filmer"><span class="ic">🎞️</span><h3>Alla filmer</h3><p>11 färdiga versioner – svenska &amp; engelska, Instagram, TikTok, YouTube.</p><span class="go">Titta &amp; dela →</span></a>
     <a class="tile" href="#reseval"><span class="ic">🗓️</span><h3>Reseval</h3><p>Åtta resefönster jämförda – vilket passar bäst?</p><span class="go">Jämför →</span></a>
     <a class="tile" href="#karta"><span class="ic">🗺️</span><h3>Karta & rutter</h3><p>19 platser, AREX-tåget och tunnelbanan till COEX.</p><span class="go">Öppna kartan →</span></a>
     <a class="tile" href="#program"><span class="ic">📋</span><h3>Dag för dag</h3><p>8 × 21 dagar med förmiddag, eftermiddag och utfall.</p><span class="go">Se programmet →</span></a>
@@ -192,24 +203,36 @@ section[id]{scroll-margin-top:56px}
     <span class="tabs" style="margin:0" id="fmt"><button class="on" data-v="0">Liggande 16:9</button><button data-v="1">Instagram Reels 9:16</button><button data-v="2">Instagram-flöde 4:5</button><button data-v="3">Instagram kvadrat 1:1</button><button data-v="4">TikTok 9:16 med undertexter</button><button data-v="5">YouTube Shorts 9:16</button><button data-v="6">Reels 9:16 med undertexter</button></span>
     <button class="btn ghost" id="filmFull">⛶ Helskärm</button>
     <button class="btn ghost" id="filmRec">⏺ Spela in egen version</button>
-    <a class="btn ghost" href="assets/en-vecka-i-seoul-tiktok.mp4" download>🎵 MP4 för TikTok (svenska undertexter)</a>
-    <a class="btn ghost" href="assets/en-vecka-i-seoul-tiktok.srt" download>💬 Undertexter (.srt)</a>
-    <a class="btn ghost" href="assets/en-vecka-i-seoul-shorts.mp4" download>▶️ MP4 för YouTube Shorts</a>
-    <a class="btn ghost" href="assets/en-vecka-i-seoul-shorts.srt" download>💬 Shorts-undertexter (.srt)</a>
-    <a class="btn ghost" href="assets/a-week-in-seoul-tiktok.mp4" download>🇬🇧 TikTok in English</a>
-    <a class="btn ghost" href="assets/a-week-in-seoul-shorts.mp4" download>🇬🇧 YouTube Shorts in English</a>
-    <a class="btn ghost" href="assets/a-week-in-seoul-shorts.srt" download>💬 English subtitles (.srt)</a>
-    <a class="btn ghost" href="assets/a-week-in-seoul-reels.mp4" download>🇬🇧 Instagram Reels in English</a>
-    <a class="btn ghost" href="assets/a-week-in-seoul-4x5.mp4" download>🇬🇧 Instagram feed 4:5</a>
-    <a class="btn ghost" href="assets/a-week-in-seoul-1x1.mp4" download>🇬🇧 Instagram square 1:1</a>
-    <a class="btn ghost" href="assets/en-vecka-i-seoul-reels.mp4" download>📱 MP4 för Instagram Reels (9:16)</a>
-    <a class="btn ghost" href="assets/en-vecka-i-seoul-1x1.mp4" download>⬛ MP4 kvadrat (1:1)</a>
-    <a class="btn ghost" href="assets/en-vecka-i-seoul-4x5.mp4" download>🖼 MP4 för Instagram-flödet (4:5)</a>
-    <a class="btn ghost" href="assets/en-vecka-i-seoul.mp4" download>🎞 MP4 liggande (16:9)</a>
+    <a class="btn ghost" href="#filmer">🎞 Alla färdiga filmer</a>
     <label class="note"><input type="checkbox" id="filmMusic" checked> Musik</label>
     <span class="note" id="filmStatus">Laddar bilder…</span>
   </div>
   <p class="note">Musiken genereras direkt i webbläsaren och är fri att använda. Nedladdningen spelar in filmen i realtid (58 s) med ljud – perfekt som YouTube-trailer eller Instagram-inlägg. Foton: Wikimedia Commons, fotografer anges i bild.</p>
+</div></section>
+
+<!-- ============ ALLA FILMER ============ -->
+<section id="filmer"><div class="wrap">
+  <div class="eyebrow">Alla filmer · 11 versioner</div>
+  <h2>Titta, ladda ner eller dela</h2>
+  <p class="lead">Alla versioner av ”En vecka i Seoul” spelas direkt här. Välj format efter kanal – ladda ner filen eller kopiera en direktlänk.</p>
+  <div class="vgroup"><h3>🇸🇪 Svenska</h3>
+    <div class="vgrid">
+      <div class="vcard wide"><video controls playsinline preload="metadata" style="aspect-ratio:16/9" src="assets/en-vecka-i-seoul.mp4#t=1.2"></video><h4>Liggande 16:9</h4><p class="meta">YouTube, Facebook, presentationer · 58 s</p><div class="acts"><a href="assets/en-vecka-i-seoul.mp4" download>⬇ Ladda ner</a><button type="button" data-copy="assets/en-vecka-i-seoul.mp4">🔗 Kopiera länk</button></div></div>
+      <div class="vcard"><video controls playsinline preload="metadata" style="aspect-ratio:9/16" src="assets/en-vecka-i-seoul-reels.mp4#t=1.2"></video><h4>Instagram Reels 9:16</h4><p class="meta">Reels och Stories · 58 s</p><div class="acts"><a href="assets/en-vecka-i-seoul-reels.mp4" download>⬇ Ladda ner</a><button type="button" data-copy="assets/en-vecka-i-seoul-reels.mp4">🔗 Kopiera länk</button></div></div>
+      <div class="vcard"><video controls playsinline preload="metadata" style="aspect-ratio:4/5" src="assets/en-vecka-i-seoul-4x5.mp4#t=1.2"></video><h4>Instagram-flöde 4:5</h4><p class="meta">Inlägg i flödet · 58 s</p><div class="acts"><a href="assets/en-vecka-i-seoul-4x5.mp4" download>⬇ Ladda ner</a><button type="button" data-copy="assets/en-vecka-i-seoul-4x5.mp4">🔗 Kopiera länk</button></div></div>
+      <div class="vcard"><video controls playsinline preload="metadata" style="aspect-ratio:1/1" src="assets/en-vecka-i-seoul-1x1.mp4#t=1.2"></video><h4>Instagram kvadrat 1:1</h4><p class="meta">Kvadratiska inlägg · 58 s</p><div class="acts"><a href="assets/en-vecka-i-seoul-1x1.mp4" download>⬇ Ladda ner</a><button type="button" data-copy="assets/en-vecka-i-seoul-1x1.mp4">🔗 Kopiera länk</button></div></div>
+      <div class="vcard"><video controls playsinline preload="metadata" style="aspect-ratio:9/16" src="assets/en-vecka-i-seoul-tiktok.mp4#t=1.2"></video><h4>TikTok 9:16</h4><p class="meta">Svenska undertexter · 58 s</p><div class="acts"><a href="assets/en-vecka-i-seoul-tiktok.mp4" download>⬇ Ladda ner</a><button type="button" data-copy="assets/en-vecka-i-seoul-tiktok.mp4">🔗 Kopiera länk</button><a href="assets/en-vecka-i-seoul-tiktok.srt" download>💬 .srt</a></div></div>
+      <div class="vcard"><video controls playsinline preload="metadata" style="aspect-ratio:9/16" src="assets/en-vecka-i-seoul-shorts.mp4#t=1.2"></video><h4>YouTube Shorts 9:16</h4><p class="meta">Svenska undertexter · 58 s</p><div class="acts"><a href="assets/en-vecka-i-seoul-shorts.mp4" download>⬇ Ladda ner</a><button type="button" data-copy="assets/en-vecka-i-seoul-shorts.mp4">🔗 Kopiera länk</button><a href="assets/en-vecka-i-seoul-shorts.srt" download>💬 .srt</a></div></div>
+    </div></div>
+  <div class="vgroup"><h3>🇬🇧 English</h3>
+    <div class="vgrid">
+      <div class="vcard"><video controls playsinline preload="metadata" style="aspect-ratio:9/16" src="assets/a-week-in-seoul-reels.mp4#t=1.2"></video><h4>Instagram Reels 9:16</h4><p class="meta">English subtitles · 58 s</p><div class="acts"><a href="assets/a-week-in-seoul-reels.mp4" download>⬇ Download</a><button type="button" data-copy="assets/a-week-in-seoul-reels.mp4">🔗 Copy link</button><a href="assets/a-week-in-seoul-reels.srt" download>💬 .srt</a></div></div>
+      <div class="vcard"><video controls playsinline preload="metadata" style="aspect-ratio:4/5" src="assets/a-week-in-seoul-4x5.mp4#t=1.2"></video><h4>Instagram feed 4:5</h4><p class="meta">English captions · 58 s</p><div class="acts"><a href="assets/a-week-in-seoul-4x5.mp4" download>⬇ Download</a><button type="button" data-copy="assets/a-week-in-seoul-4x5.mp4">🔗 Copy link</button></div></div>
+      <div class="vcard"><video controls playsinline preload="metadata" style="aspect-ratio:1/1" src="assets/a-week-in-seoul-1x1.mp4#t=1.2"></video><h4>Instagram square 1:1</h4><p class="meta">English captions · 58 s</p><div class="acts"><a href="assets/a-week-in-seoul-1x1.mp4" download>⬇ Download</a><button type="button" data-copy="assets/a-week-in-seoul-1x1.mp4">🔗 Copy link</button></div></div>
+      <div class="vcard"><video controls playsinline preload="metadata" style="aspect-ratio:9/16" src="assets/a-week-in-seoul-tiktok.mp4#t=1.2"></video><h4>TikTok 9:16</h4><p class="meta">English subtitles · 58 s</p><div class="acts"><a href="assets/a-week-in-seoul-tiktok.mp4" download>⬇ Download</a><button type="button" data-copy="assets/a-week-in-seoul-tiktok.mp4">🔗 Copy link</button><a href="assets/a-week-in-seoul-tiktok.srt" download>💬 .srt</a></div></div>
+      <div class="vcard"><video controls playsinline preload="metadata" style="aspect-ratio:9/16" src="assets/a-week-in-seoul-shorts.mp4#t=1.2"></video><h4>YouTube Shorts 9:16</h4><p class="meta">English subtitles · 58 s</p><div class="acts"><a href="assets/a-week-in-seoul-shorts.mp4" download>⬇ Download</a><button type="button" data-copy="assets/a-week-in-seoul-shorts.mp4">🔗 Copy link</button><a href="assets/a-week-in-seoul-shorts.srt" download>💬 .srt</a></div></div>
+    </div></div>
+  <p class="note" style="margin-top:18px">Alla filmer är 58 sekunder, MP4 (H.264 + AAC) med musik. Kopior finns även i Google Drive-mappen ”Sagas Stil &amp; Syster Snygg / Seoul-filmer”.</p>
 </div></section>
 
 <!-- ============ FLYG ============ -->
@@ -802,6 +825,8 @@ loadScen();
 })();
 </script>
 <script src="film.js"></script>
+<script>document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const u=new URL(b.dataset.copy,location.href).href;const t=b.textContent;try{await navigator.clipboard.writeText(u);b.textContent='✔ Kopierad'}catch(e){prompt('Kopiera länken:',u)}setTimeout(()=>b.textContent=t,1800)});
+document.querySelectorAll('.vcard video').forEach(v=>v.addEventListener('play',()=>document.querySelectorAll('.vcard video').forEach(o=>{if(o!==v)o.pause()})));</script>
 <script>document.querySelectorAll("#fmt button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#fmt button").forEach(x=>x.classList.toggle("on",x===b));_filmFormat(+b.dataset.v)});</script>
 <script>document.querySelectorAll("#lang button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#lang button").forEach(x=>x.classList.toggle("on",x===b));_filmLang(b.dataset.l)});</script>
 <script>addEventListener("scroll",()=>document.getElementById("toTop").classList.toggle("show",scrollY>innerHeight*1.2),{passive:true});</script>
